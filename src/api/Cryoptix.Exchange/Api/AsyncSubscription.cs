@@ -1,20 +1,21 @@
-﻿namespace Cryoptix.Exchange.Binance
+namespace Cryoptix.Exchange.Api
 {
-    internal sealed class AsyncSubscription(Func<ValueTask> dispose) : IAsyncDisposable
+    /// <summary>
+    /// Represents an idempotently disposable asynchronous subscription.
+    /// </summary>
+    public sealed class AsyncSubscription(Func<ValueTask> dispose) : IAsyncDisposable
     {
         private Task? _disposeTask;
 
+        /// <summary>
+        /// Disposes the subscription once, sharing the completion with concurrent callers.
+        /// </summary>
         public ValueTask DisposeAsync()
         {
             var existing = Volatile.Read(ref _disposeTask);
             if (existing != null) return new ValueTask(existing);
 
             var tcs = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-            // If the value of _disposeTask is null assign tcs.Task to it, and return the original value of _disposeTask.
-            // So the effect is:
-            // - The first thread to call this when _disposeTask is null will successfully set _disposeTask = tcs.Task.
-            // - All other threads will do nothing because _disposeTask is no longer null.
             var prior = Interlocked.CompareExchange(ref _disposeTask, tcs.Task, null);
             if (prior != null) return new ValueTask(prior);
 
