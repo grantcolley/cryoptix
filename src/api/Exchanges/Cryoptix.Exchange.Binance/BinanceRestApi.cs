@@ -39,7 +39,7 @@ namespace Cryoptix.Exchange.Binance
 
             HttpResult<BinanceAccountInfo> result = await _binanceRestClient.SpotApi.Account.GetAccountInfoAsync(ct: cancellationToken).ConfigureAwait(false);
 
-            BinanceAccountInfo binanceAccountInfo = EnsureSuccess<BinanceAccountInfo>(result, "GetAccountInfoAsync()");
+            BinanceAccountInfo binanceAccountInfo = EnsureSuccess<BinanceAccountInfo>(result, "GetAccountInfoAsync");
 
             Account accountInfo = new()
             {
@@ -71,7 +71,12 @@ namespace Cryoptix.Exchange.Binance
 
             global::Binance.Net.Enums.KlineInterval klineInterval = interval.ToKlineInterval();
 
-            int pageLimit = limit ?? 1000;
+            int pageLimit = limit ?? 1500;
+
+            if (pageLimit <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(limit), pageLimit, "The page limit must be greater than zero.");
+            }
 
             List<IBinanceKline> allBinanceKlines = [];
             DateTime currentStart = startTime;
