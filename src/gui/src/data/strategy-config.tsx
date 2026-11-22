@@ -11,7 +11,7 @@ export const STRATEGY_CONFIG: Strategy[] = [
     symbol: "BTCUSDT",
     strategyProcessorType: 1,
     strategyEngineType: 1,
-    exchange: 1,
+    exchange: 2,
     klineInterval: 1,
     klineSeedSize: 480,
     klineSeedLimit: 1000,

@@ -6,12 +6,20 @@ namespace Cryoptix.Market.Data
     public enum Exchange
     {
         /// <summary>
-        /// Specifies the none value.
+        /// Specifies an unspecified exchange.
         /// </summary>
-        None = 0,
+        Unknown = 0,
         /// <summary>
-        /// Specifies the binance value.
+        /// Specifies the demo exchange.
         /// </summary>
-        Binance = 1
+        Demo = 1,
+        /// <summary>
+        /// Specifies the Binance exchange.
+        /// </summary>
+        Binance = 2,
+        /// <summary>
+        /// Specifies the KuCoin exchange.
+        /// </summary>
+        KuCoin = 3
     }
 }

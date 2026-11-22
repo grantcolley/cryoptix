@@ -131,7 +131,7 @@ This section describes the steps to get Cryoptix running in a local development 
 
 #### Trading
 
-- Exchange API credentials (optional)
+- Exchange API credentials (required for live trading only, not for demo mode)
 
 #### Azure Deployment (optional)
 
@@ -212,6 +212,8 @@ In the *Roles* tab, click `Assign Role`. Select `cryoptix-user-read` from the dr
 
 In the `Cryoptix.Web.API` project, update [`appsettings.json`](https://github.com/grantcolley/cryoptix/blob/main/src/api/Cryoptix.Web.API/appsettings.json) with `Auth`, and `CorsOrigins` values.
 
+Use one exchange's credentials in the `Credentials` section at a time. Only KuCoin requires `ApiPassPhrase`. Strategy start requests must specify `Exchange`;
+
 ```JSON
 {
   "Serilog": {
@@ -235,9 +237,11 @@ In the `Cryoptix.Web.API` project, update [`appsettings.json`](https://github.co
     ]
   },
   "Credentials": {
+    "Exchange": "supported_exchange_name", 👈
     "AccountName": "your_account_name", 👈
     "ApiKey": "exchange_api_key", 👈
-    "ApiSecret": "exchange_api_secret" 👈
+    "ApiSecret": "exchange_api_secret", 👈
+    "ApiPassPhrase": "kucoin_only_api_passphrase" 👈
   },
   "CorsOrigins": {
     "Policy": "local",
@@ -698,6 +702,7 @@ jobs:
             Credentials__AccountName="${{ secrets.CREDENTIALS_ACCOUNT_NAME }}" \
             Credentials__ApiKey="${{ secrets.CREDENTIALS_API_KEY }}" \
             Credentials__ApiSecret="${{ secrets.CREDENTIALS_API_SECRET }}" \
+            Credentials__ApiPassPhrase="${{ secrets.CREDENTIALS_API_PASSPHRASE }}" \
             CorsOrigins__Policy="${{ vars.CORS_POLICY }}" \
             CorsOrigins__Urls="${{ vars.CORS_URLS }}"
 
@@ -735,6 +740,7 @@ Create the following repository secrets:
 | ``CREDENTIALS_ACCOUNT_NAME`` | *your_exchange_account_name* |
 | ``CREDENTIALS_API_KEY`` | *your_exchange_account_api_key* |
 | ``CREDENTIALS_API_SECRET`` | *your_exchange_account_api_secret* |
+| ``CREDENTIALS_API_PASSPHRASE`` | *your_api_passphrase* |
 | ``AUTH_CLIENTID_0`` | *your_auth0_client_ids* |
 
 Create the following repository variables:
@@ -779,7 +785,6 @@ See the [LICENSE](https://github.com/grantcolley/cryoptix/blob/main/LICENSE) fil
 
 ## Roadmap
 
-- Support multiple exchanges
 - Update strategy parameters in realtime
 - Trading analytics
 - Order execution

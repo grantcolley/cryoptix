@@ -330,6 +330,11 @@ namespace Cryoptix.Strategy.Processor
 
         private static void ValidateCompatibleStrategyUpdate(Strategies.Strategy current, Strategies.Strategy updated)
         {
+            if (current.Exchange != updated.Exchange)
+            {
+                throw new InvalidOperationException("Strategy update cannot change Exchange while processor is running.");
+            }
+
             if (!string.Equals(current.Symbol, updated.Symbol, StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException("Strategy update cannot change Symbol while processor is running.");

@@ -1,4 +1,5 @@
 using Cryoptix.Exchange.Api;
+using Cryoptix.Market.Data;
 using Cryoptix.Strategy.Catalog;
 using Cryoptix.Strategy.Processor;
 using Cryoptix.Strategy.State;
@@ -12,12 +13,14 @@ namespace Cryoptix.Strategy.Agent
     public sealed class StrategyAgent(
         StrategyStateStore state,
         IStrategyProcessorCatalog strategyProcessorCatalog,
-        IExchangeApiFactory exchangeApiFactory)
+        IExchangeApiFactory exchangeApiFactory,
+        Credentials credentials)
         : IStrategyAgent
     {
         private readonly StrategyStateStore _state = state;
         private readonly IStrategyProcessorCatalog _strategyProcessorCatalog = strategyProcessorCatalog;
         private readonly IExchangeApiFactory _exchangeApiFactory = exchangeApiFactory;
+        private readonly Credentials _credentials = credentials;
         private readonly SemaphoreSlim _semaphoreSlim = new(1, 1);
 
         private Task? _activeTask;
@@ -74,6 +77,24 @@ namespace Cryoptix.Strategy.Agent
                     return;
                 }
 
+                ExchangeApi exchangeApi;
+                try
+                {
+                    exchangeApi = _exchangeApiFactory.GetApi(strategy.Exchange);
+                }
+                catch (NotSupportedException ex)
+                {
+                    _state.Set(new StrategyStatus
+                    {
+                        StrategyState = StrategyState.Faulted,
+                        StrategyProcessorType = strategy.StrategyProcessorType,
+                        Strategy = strategy,
+                        Message = $"Exchange '{strategy.Exchange}' is not supported: {ex.Message}"
+                    });
+
+                    return;
+                }
+
                 _activeCancellationTokenSource?.Dispose();
                 _activeCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
@@ -86,7 +107,8 @@ namespace Cryoptix.Strategy.Agent
                 {
                     GetStrategy = () => Volatile.Read(ref _activeStrategy),
                     WaitForStrategyUpdateAsync = ct => activeStrategyUpdatedSignal.WaitAsync(ct),
-                    ExchangeApi = _exchangeApiFactory.GetApi(strategy.Exchange)
+                    ExchangeApi = exchangeApi,
+                    Credentials = _credentials
                 };
 
                 IStrategyProcessor strategyProcessor = strategyProcessorFactory();

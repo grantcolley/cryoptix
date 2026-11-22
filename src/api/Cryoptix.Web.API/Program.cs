@@ -1,9 +1,9 @@
 using Binance.Net;
 using Binance.Net.Clients;
 using Binance.Net.Interfaces.Clients;
-using Binance.Net.Objects.Options;
 using Cryoptix.Exchange.Api;
 using Cryoptix.Exchange.Binance;
+using Cryoptix.Exchange.KuCoin;
 using Cryoptix.Market.Data;
 using Cryoptix.Observer.Authorization;
 using Cryoptix.Observer.Metrics;
@@ -34,6 +34,9 @@ using Cryoptix.Web.API.Endpoints;
 using Cryoptix.Web.API.ExceptionHandling;
 using Cryoptix.Web.API.Notification;
 using Cryoptix.Web.API.Services;
+using Kucoin.Net;
+using Kucoin.Net.Clients;
+using Kucoin.Net.Interfaces.Clients;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -148,7 +151,7 @@ builder.Services.AddSingleton<IAuthorizationHandler, AllowedClientHandler>();
 
 builder.Services.AddSingleton<Credentials>(
     builder.Configuration.GetRequiredSection("Credentials").Get<Credentials>()
-    ?? throw new NullReferenceException("BinanceApi credentials not found in configuration"));
+    ?? throw new NullReferenceException("Exchange credentials not found in configuration"));
 
 builder.Services.AddHostedService<StrategyBackgroundService>();
 
@@ -207,6 +210,30 @@ builder.Services.AddSingleton<IExchangeRestApi, BinanceRestApi>(sp =>
 });
 
 builder.Services.AddSingleton<IExchangeSubscriptionApi, BinanceSubscriptionApi>();
+builder.Services.AddSingleton<IKucoinRestClient>(sp =>
+{
+    Credentials credentials = sp.GetRequiredService<Credentials>();
+
+    return new KucoinRestClient(options =>
+    {
+        if (!string.IsNullOrWhiteSpace(credentials.ApiKey)
+            && !string.IsNullOrWhiteSpace(credentials.ApiSecret)
+            && !string.IsNullOrWhiteSpace(credentials.ApiPassPhrase))
+        {
+            options.ApiCredentials = new KucoinCredentials(credentials.ApiKey, credentials.ApiSecret, credentials.ApiPassPhrase);
+        }
+    });
+});
+
+builder.Services.AddSingleton<IExchangeRestApi, KuCoinRestApi>(sp =>
+{
+    IKucoinRestClient kucoinRestClient = sp.GetRequiredService<IKucoinRestClient>();
+    Credentials credentials = sp.GetRequiredService<Credentials>();
+
+    return new KuCoinRestApi(kucoinRestClient) { AccountName = credentials.AccountName! };
+});
+
+builder.Services.AddSingleton<IExchangeSubscriptionApi, KuCoinSubscriptionApi>();
 builder.Services.AddSingleton<IExchangeApiFactory, ExchangeApiFactory>();
 builder.Services.AddSingleton<StrategyStateStore>();
 builder.Services.AddSingleton<IStrategyCommandQueue, StrategyCommandQueue>();

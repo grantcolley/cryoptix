@@ -79,7 +79,8 @@ namespace Cryoptix.Strategy.Subscription
                     onError: ex => OnOrderBookError(strategy, ex),
                     cancellationToken: sessionCancellationTokenSource.Token);
 
-                if (credentials != null)
+                if (credentials != null 
+                    && credentials.Exchange == strategy.Exchange)
                 {
                     accountSubscription = await subscriptionsApi.SubscribeToAccountUpdatesAsync(
                         user: credentials,

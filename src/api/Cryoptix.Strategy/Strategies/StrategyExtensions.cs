@@ -25,6 +25,10 @@ namespace Cryoptix.Strategy.Strategies
             {
                 message = $"StrategyId change from StrategyId {activeStrategy.StrategyId} to {strategy.StrategyId} requires stop/start.";
             }
+            else if (activeStrategy.Exchange != strategy.Exchange)
+            {
+                message = $"Exchange change from {activeStrategy.Exchange} to {strategy.Exchange} requires stop/start.";
+            }
             else if (!string.Equals(activeStrategy.Symbol, strategy.Symbol, StringComparison.OrdinalIgnoreCase))
             {
                 message = $"Strategy Name change from {activeStrategy.Name} to {strategy.Name} requires stop/start.";

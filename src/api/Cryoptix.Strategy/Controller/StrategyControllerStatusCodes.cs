@@ -11,6 +11,11 @@ namespace Cryoptix.Strategy.Controller
         public const int Status202Accepted = 202;
 
         /// <summary>
+        /// HTTP status code 400.
+        /// </summary>
+        public const int Status400BadRequest = 400;
+
+        /// <summary>
         /// HTTP status code 404.
         /// </summary>
         public const int Status404NotFound = 404;

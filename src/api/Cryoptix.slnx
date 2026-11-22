@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Exchanges/">
     <Project Path="Exchanges/Cryoptix.Exchange.Binance/Cryoptix.Exchange.Binance.csproj" />
+    <Project Path="Exchanges/Cryoptix.Exchange.KuCoin/Cryoptix.Exchange.KuCoin.csproj" Id="f8d9f07a-a65e-4206-9a5b-793d4f1eab58" />
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/Cryoptix.Strategy.Tests/Cryoptix.Strategy.Tests.csproj" Id="2a40a6ac-fd1e-40b0-a98b-c1793da4ba56" />

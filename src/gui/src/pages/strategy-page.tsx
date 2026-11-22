@@ -112,7 +112,7 @@ export function StrategyPage() {
 
   const strategyState = strategyStatus?.strategyState;
 
-  const showStrategyRunning = strategyState === 2;
+  const showStrategyRunning = strategyState === StrategyState.Running;
   const showConnectButton =
     !showStartButton && !showStrategyRunning && !showDisconnectButton;
   const isStrategyConfigActive = isStrategyConfigOpen && !showParametersOnly;
@@ -218,7 +218,7 @@ export function StrategyPage() {
 
   const applyStrategyStatus = (nextStatus: StrategyStatus) => {
     setStrategyStatus(nextStatus);
-    setShowStartButton(nextStatus.strategyState === 0);
+    setShowStartButton(nextStatus.strategyState === StrategyState.Idle);
 
     if (nextStatus.strategy) {
       latestStrategyRef.current = nextStatus.strategy;
@@ -226,7 +226,7 @@ export function StrategyPage() {
       setSelectedStrategyId(String(nextStatus.strategy.strategyId));
       setStrategyFormVersion((version) => version + 1);
 
-      if (nextStatus?.strategyState === 2) {
+      if (nextStatus?.strategyState === StrategyState.Running) {
         setIsStrategyConfigOpen(false);
         setShowParametersOnly(false);
       }
@@ -484,7 +484,7 @@ export function StrategyPage() {
 
     applyStrategyStatus(parsedStatus);
 
-    if (parsedStatus.strategyState === 2) {
+    if (parsedStatus.strategyState === StrategyState.Running) {
       if (!notificationConnectionRef.current) {
         await startSignalRSubscription(accessToken);
       }

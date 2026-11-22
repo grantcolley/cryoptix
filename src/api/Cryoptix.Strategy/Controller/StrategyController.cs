@@ -1,3 +1,5 @@
+using Cryoptix.Exchange.Api;
+using Cryoptix.Market.Data;
 using Cryoptix.Strategy.Catalog;
 using Cryoptix.Strategy.Command;
 using Cryoptix.Strategy.Processor;
@@ -11,11 +13,15 @@ namespace Cryoptix.Strategy.Controller
     public sealed class StrategyController(
         StrategyStateStore stateStore,
         IStrategyCommandQueue queue,
-        IStrategyProcessorCatalog strategyProcessorCatalog) : IStrategyController
+        IStrategyProcessorCatalog strategyProcessorCatalog,
+        IExchangeApiFactory exchangeApiFactory,
+        Credentials credentials) : IStrategyController
     {
         private readonly StrategyStateStore _strategyStateStore = stateStore;
         private readonly IStrategyCommandQueue _strategyCommandQueue = queue;
         private readonly IStrategyProcessorCatalog _strategyProcessorCatalog = strategyProcessorCatalog;
+        private readonly IExchangeApiFactory _exchangeApiFactory = exchangeApiFactory;
+        private readonly Credentials _credentials = credentials;
 
         /// <summary>
         /// Gets the status.
@@ -37,6 +43,21 @@ namespace Cryoptix.Strategy.Controller
         /// <returns>The start async result.</returns>
         public async Task<StrategyCommandResult> StartAsync(Strategies.Strategy strategy, CancellationToken ct)
         {
+            if (!Enum.IsDefined(strategy.Exchange)
+                || strategy.Exchange == global::Cryoptix.Market.Data.Exchange.Unknown)
+            {
+                return BadRequest("Unsupported exchange", $"Exchange value '{strategy.Exchange}' is not supported.");
+            }
+
+            try
+            {
+                _ = _exchangeApiFactory.GetApi(strategy.Exchange);
+            }
+            catch (NotSupportedException)
+            {
+                return BadRequest("Unsupported exchange", $"Exchange '{strategy.Exchange}' is not supported.");
+            }
+
             if (!_strategyProcessorCatalog.TryCreate(strategy.StrategyProcessorType, out _))
             {
                 return new StrategyCommandResult
@@ -71,6 +92,11 @@ namespace Cryoptix.Strategy.Controller
         /// <returns>The update async result.</returns>
         public async Task<StrategyCommandResult> UpdateAsync(Strategies.Strategy strategy, CancellationToken ct)
         {
+            Strategies.Strategy? currentStrategy = _strategyStateStore.Get().Strategy;
+            if (currentStrategy != null && currentStrategy.Exchange != strategy.Exchange)
+            {
+                return BadRequest("Exchange change requires restart", "Stop the strategy and start it again to change exchanges.");
+            }
 
             await _strategyCommandQueue.EnqueueAsync(new StrategyCommand
             {
@@ -104,8 +130,16 @@ namespace Cryoptix.Strategy.Controller
                 Success = true,
                 StatusCode = StrategyControllerStatusCodes.Status202Accepted,
                 Title = "Stop command accepted.",
-                Message = $"Stop requested"
+                Message = "Stop requested"
             };
         }
+
+        private static StrategyCommandResult BadRequest(string title, string message) => new()
+        {
+            Success = false,
+            StatusCode = StrategyControllerStatusCodes.Status400BadRequest,
+            Title = title,
+            Message = message
+        };
     }
 }

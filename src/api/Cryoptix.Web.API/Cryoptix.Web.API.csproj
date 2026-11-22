@@ -20,6 +20,7 @@
     <ProjectReference Include="..\Cryoptix.Observer\Cryoptix.Observer.csproj" />
     <ProjectReference Include="..\Cryoptix.Strategy\Cryoptix.Strategy.csproj" />
     <ProjectReference Include="..\Exchanges\Cryoptix.Exchange.Binance\Cryoptix.Exchange.Binance.csproj" />
+    <ProjectReference Include="..\Exchanges\Cryoptix.Exchange.KuCoin\Cryoptix.Exchange.KuCoin.csproj" />
   </ItemGroup>
 
 </Project>

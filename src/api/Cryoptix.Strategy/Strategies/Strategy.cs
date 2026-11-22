@@ -38,7 +38,7 @@ namespace Cryoptix.Strategy.Strategies
         /// <summary>
         /// Gets or sets the exchange.
         /// </summary>
-        public Market.Data.Exchange Exchange { get; set; } = Market.Data.Exchange.Binance;
+        public Market.Data.Exchange Exchange { get; set; } = Market.Data.Exchange.Unknown;
         /// <summary>
         /// Gets or sets the kline interval.
         /// </summary>
