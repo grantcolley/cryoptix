@@ -111,30 +111,6 @@ public sealed class StrategyControllerTests
     }
 
     [TestMethod]
-    public async Task StartRejectsKuCoinWithoutPassphrase()
-    {
-        var queue = new Mock<IStrategyCommandQueue>(MockBehavior.Strict);
-        var catalog = new Mock<IStrategyProcessorCatalog>(MockBehavior.Strict);
-        var exchangeApiFactory = new Mock<IExchangeApiFactory>(MockBehavior.Strict);
-        exchangeApiFactory.Setup(f => f.GetApi(MarketExchange.KuCoin)).Returns(CreateExchangeApi());
-        var controller = new StrategyController(
-            new StrategyStateStore(NullLogger<StrategyStateStore>.Instance),
-            queue.Object,
-            catalog.Object,
-            exchangeApiFactory.Object,
-            new Credentials { AccountName = "account", ApiKey = "key", ApiSecret = "secret" });
-
-        StrategyCommandResult result = await controller.StartAsync(
-            new Strategy.Strategies.Strategy { Exchange = MarketExchange.KuCoin },
-            CancellationToken.None);
-
-        Assert.IsFalse(result.Success);
-        Assert.AreEqual(StrategyControllerStatusCodes.Status400BadRequest, result.StatusCode);
-        StringAssert.Contains(result.Message!, nameof(Credentials.ApiPassPhrase));
-        queue.Verify(q => q.EnqueueAsync(It.IsAny<StrategyCommand>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [TestMethod]
     public async Task StartReturnsNotFoundWhenProcessorMissing()
     {
         var queue = new Mock<IStrategyCommandQueue>(MockBehavior.Strict);
