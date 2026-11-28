@@ -78,6 +78,7 @@ namespace Cryoptix.Strategy.Agent
                 }
 
                 ExchangeApi exchangeApi;
+
                 try
                 {
                     exchangeApi = _exchangeApiFactory.GetApi(strategy.Exchange);
