@@ -10,6 +10,10 @@ namespace Cryoptix.Market.Data
         /// </summary>
         public Exchange Exchange { get; set; }
         /// <summary>
+        /// Gets or sets whether the credentials are enabled.
+        /// </summary>
+        public bool IsEnabled { get; set; }
+        /// <summary>
         /// Gets or sets the account name.
         /// </summary>
         public string? AccountName { get; set; }
