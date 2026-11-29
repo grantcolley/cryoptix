@@ -80,7 +80,7 @@ namespace Cryoptix.Strategy.Subscription
                     cancellationToken: sessionCancellationTokenSource.Token);
 
                 if (credentials != null 
-                    && credentials.Exchange == strategy.Exchange)
+                    && credentials.IsEnabled)
                 {
                     accountSubscription = await subscriptionsApi.SubscribeToAccountUpdatesAsync(
                         user: credentials,
