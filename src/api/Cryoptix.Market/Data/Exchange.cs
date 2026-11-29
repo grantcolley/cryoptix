@@ -10,16 +10,12 @@ namespace Cryoptix.Market.Data
         /// </summary>
         Unknown = 0,
         /// <summary>
-        /// Specifies the demo exchange.
-        /// </summary>
-        Demo = 1,
-        /// <summary>
         /// Specifies the Binance exchange.
         /// </summary>
-        Binance = 2,
+        Binance = 1,
         /// <summary>
         /// Specifies the KuCoin exchange.
         /// </summary>
-        KuCoin = 3
+        KuCoin = 2
     }
 }
