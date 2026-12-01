@@ -3,7 +3,6 @@ using Cryoptix.Observer.Metrics;
 using Cryoptix.Observer.Notification;
 using Cryoptix.Strategy.Channel;
 using Microsoft.Extensions.Logging;
-using System.Diagnostics;
 using System.Threading.Channels;
 
 namespace Cryoptix.Strategy.Notification
