@@ -2,8 +2,8 @@ import { z } from "zod";
 
 export const Exchange = {
   None: 0,
-  Binance: 2,
-  KuCoin: 3,
+  Binance: 1,
+  KuCoin: 2,
 } as const;
 
 export const ExchangeSchema = z.enum(Exchange);
