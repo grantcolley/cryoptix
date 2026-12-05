@@ -25,5 +25,13 @@ namespace Cryoptix.Strategy.Notification
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
         Task NotifyUpdatedAsync(Strategies.Strategy strategy, CancellationToken cancellationToken);
+        /// <summary>
+        /// Notifies subscribers that the strategy errored.
+        /// </summary>
+        /// <param name="strategy">The strategy.</param>
+        /// <param name="error">The strategy error message.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        Task NotifyErroredAsync(Strategies.Strategy strategy, string error, CancellationToken cancellationToken);
     }
 }

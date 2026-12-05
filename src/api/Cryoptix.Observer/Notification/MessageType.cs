@@ -40,6 +40,10 @@ namespace Cryoptix.Observer.Notification
         /// <summary>
         /// Specifies the signal value.
         /// </summary>
-        Signal
+        Signal,
+        /// <summary>
+        /// Specifies the strategy errored value.
+        /// </summary>
+        StrategyErrored
     }
 }

@@ -6,7 +6,7 @@ interface StrategyToolbarProps {
   headerProps: ComponentProps<typeof StrategyHeader>;
   executionProps: ComponentProps<typeof StrategyExecution>;
   onConnectSubmit: ComponentProps<"form">["onSubmit"];
-  connectError: string | null;
+  errorMessage: string | null;
   notificationMessage: string | null;
 }
 
@@ -14,7 +14,7 @@ export function StrategyToolbar({
   headerProps,
   executionProps,
   onConnectSubmit,
-  connectError,
+  errorMessage,
   notificationMessage,
 }: StrategyToolbarProps) {
   const isHeaderVisible = headerProps.showStrategyRunning && !!headerProps.strategy;
@@ -38,8 +38,8 @@ export function StrategyToolbar({
           <StrategyExecution {...executionProps} />
         </form>
       </div>
-      {connectError && (
-        <p className="mt-2 text-sm text-destructive">{connectError}</p>
+      {errorMessage && (
+        <p className="mt-2 text-sm text-destructive">{errorMessage}</p>
       )}
       {notificationMessage && (
         <p className="mt-2 text-sm text-muted-foreground">

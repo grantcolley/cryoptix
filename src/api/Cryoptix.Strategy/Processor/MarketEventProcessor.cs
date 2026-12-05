@@ -168,6 +168,30 @@ namespace Cryoptix.Strategy.Processor
                         cancellationToken);
                 }
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                try
+                {
+                    await _strategyStatusNotifier.NotifyErroredAsync(
+                        strategyProcessorSession.Strategy,
+                        exception.Message,
+                        CancellationToken.None);
+                }
+                catch (Exception notificationException)
+                {
+                    _logger.LogError(
+                        notificationException,
+                        "Failed to notify subscribers that strategy {StrategyId} errored after execution failure: {StrategyException}",
+                        strategyProcessorSession.Strategy.StrategyId,
+                        exception.Message);
+                }
+
+                throw;
+            }
             finally
             {
                 _marketEventSessionAccessor.ClearCurrent();

@@ -10,6 +10,7 @@ export const MessageType = {
   OrderBook: 6,
   Indicators: 7,
   Signal: 8,
+  StrategyErrored: 9,
 } as const;
 
 export const MessageTypeSchema = z.enum(MessageType);

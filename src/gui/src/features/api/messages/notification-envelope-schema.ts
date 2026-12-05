@@ -8,12 +8,18 @@ import { OrderBookSchema } from "@/features/api/schema/order-book-schema";
 import { MarketDataSnapshotSchema } from "./market-data-snapshot-schema";
 import { MessageType } from "./message-type";
 
+export const StrategyErroredPayloadSchema = z.object({
+  strategy: StrategySchema,
+  error: z.string(),
+});
+
 export const NotificationPayloadSchema = z.union([
   TradeSchema,
   KlineSchema,
   OrderBookSchema,
   MarketDataSnapshotSchema,
   StrategySchema,
+  StrategyErroredPayloadSchema,
   IndicatorsSchema,
   SignalSchema,
 ]);
@@ -34,6 +40,10 @@ export const NotificationEnvelopeSchema = z.discriminatedUnion("messageType", [
   NotificationEnvelopeBaseSchema.extend({
     messageType: z.literal(MessageType.StrategyUpdated),
     payload: StrategySchema,
+  }),
+  NotificationEnvelopeBaseSchema.extend({
+    messageType: z.literal(MessageType.StrategyErrored),
+    payload: StrategyErroredPayloadSchema,
   }),
   NotificationEnvelopeBaseSchema.extend({
     messageType: z.literal(MessageType.MarketDataSnapshot),

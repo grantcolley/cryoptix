@@ -67,7 +67,7 @@ export function StrategyPage() {
   const [editedStrategy, setEditedStrategy] = React.useState<Strategy | null>(
     null
   );
-  const [connectError, setConnectError] = React.useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [notificationMessage, setNotificationMessage] = React.useState<
     string | null
   >(null);
@@ -395,6 +395,7 @@ export function StrategyPage() {
             : "Strategy started.";
 
           applyRunningStrategyStatus(payload, message);
+          setErrorMessage(null);
 
           setNotificationMessage(null);
         }
@@ -415,8 +416,27 @@ export function StrategyPage() {
             : "Strategy updated.";
 
           applyRunningStrategyStatus(payload, message);
+          setErrorMessage(null);
 
           setNotificationMessage(message);
+        }
+
+        break;
+      }
+      case MessageType.StrategyErrored: {
+        const payload = envelope.payload as
+          | { strategy: Strategy; error: string }
+          | undefined;
+
+        if (payload) {
+          applyStrategyStatus({
+            strategyState: StrategyState.Faulted,
+            strategy: payload.strategy,
+            strategyProcessorType: payload.strategy.strategyProcessorType,
+            message: payload.error,
+          });
+          setNotificationMessage(null);
+          setErrorMessage(payload.error);
         }
 
         break;
@@ -458,9 +478,10 @@ export function StrategyPage() {
       setShowDisconnectButton(true);
     } catch (error) {
       notificationConnectionRef.current = null;
-      const errorMessage =
+      const connectionError =
         error instanceof Error ? error.message : String(error);
-      setConnectError(`SignalR connection failed: ${errorMessage}`);
+      setNotificationMessage(null);
+      setErrorMessage(`SignalR connection failed: ${connectionError}`);
     }
   };
 
@@ -506,7 +527,8 @@ export function StrategyPage() {
 
   const handleConnect = async () => {
     setIsConnecting(true);
-    setConnectError(null);
+    setErrorMessage(null);
+    setNotificationMessage(null);
     setStrategyStatus(null);
     setShowStartButton(false);
     setEditedStrategy(null);
@@ -525,13 +547,15 @@ export function StrategyPage() {
         closeSidebar();
       }
     } catch (error) {
-      setConnectError(getErrorMessage(error));
+      setNotificationMessage(null);
+      setErrorMessage(getErrorMessage(error));
     } finally {
       setIsConnecting(false);
     }
   };
 
   const clearCurrentStrategy = () => {
+    setErrorMessage(null);
     latestStrategyRef.current = null;
     setEditedStrategy(null);
     setStrategyStatus(null);
@@ -560,7 +584,8 @@ export function StrategyPage() {
     isStop = false
   ) => {
     setIsConnecting(true);
-    setConnectError(null);
+    setErrorMessage(null);
+    setNotificationMessage(null);
 
     try {
       const accessToken = await getAccessTokenSilently();
@@ -596,7 +621,8 @@ export function StrategyPage() {
         await fetchStrategyStatus(accessToken);
       }
     } catch (error) {
-      setConnectError(getErrorMessage(error));
+      setNotificationMessage(null);
+      setErrorMessage(getErrorMessage(error));
     } finally {
       setIsConnecting(false);
     }
@@ -666,7 +692,7 @@ export function StrategyPage() {
     <div className="flex h-[calc(100svh-var(--header-height))] min-h-0 flex-1 flex-col p-2 md:h-[calc(100svh-var(--header-height)-1rem)]">
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-muted/50">
         <StrategyToolbar
-          connectError={connectError}
+          errorMessage={errorMessage}
           notificationMessage={notificationMessage}
           onConnectSubmit={handleServerConnectSubmit}
           executionProps={{
