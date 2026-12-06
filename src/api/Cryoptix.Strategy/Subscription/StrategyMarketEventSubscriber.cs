@@ -1,4 +1,5 @@
 using Cryoptix.Exchange.Api;
+using Cryoptix.Exchange.Exceptions;
 using Cryoptix.Market.Args;
 using Cryoptix.Market.Data;
 using Cryoptix.Strategy.Channel;
@@ -6,6 +7,7 @@ using Cryoptix.Strategy.Event;
 using Cryoptix.Strategy.Processor;
 using Cryoptix.Strategy.Snapshot;
 using Microsoft.Extensions.Logging;
+using System.Net;
 using System.Threading.Channels;
 
 namespace Cryoptix.Strategy.Subscription
@@ -82,11 +84,21 @@ namespace Cryoptix.Strategy.Subscription
                 if (credentials != null 
                     && credentials.IsEnabled)
                 {
-                    accountSubscription = await subscriptionsApi.SubscribeToAccountUpdatesAsync(
-                        user: credentials,
-                        onCallback: args => OnAccountCallback(accountRealtimeState, args),
-                        onError: ex => OnAccountError(credentials, ex),
-                        cancellationToken: sessionCancellationTokenSource.Token);
+                    try
+                    {
+                        accountSubscription = await subscriptionsApi.SubscribeToAccountUpdatesAsync(
+                            user: credentials,
+                            onCallback: args => OnAccountCallback(accountRealtimeState, args),
+                            onError: ex => OnAccountError(credentials, ex),
+                            cancellationToken: sessionCancellationTokenSource.Token);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error subscribing to {Exchange} echange for {AccountName}", 
+                            credentials.Exchange, credentials.AccountName);
+
+                        throw new ExchangeApiException($"Unable to subscribe to {(credentials.Exchange == Market.Data.Exchange.Unknown ? "exchange" : credentials.Exchange)} for account", $"{credentials.Exchange}");
+                    }
                 }
                 else
                 {
