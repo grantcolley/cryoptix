@@ -6,6 +6,10 @@ namespace Cryoptix.Market.Data
     public class Credentials
     {
         /// <summary>
+        /// Gets or sets the credential profile name.
+        /// </summary>
+        public string? Profile { get; set; }
+        /// <summary>
         /// Gets or sets the exchange.
         /// </summary>
         public Exchange Exchange { get; set; }

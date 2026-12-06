@@ -149,9 +149,16 @@ builder.Services.AddApiExceptionHandling();
 
 builder.Services.AddSingleton<IAuthorizationHandler, AllowedClientHandler>();
 
-builder.Services.AddSingleton<Credentials>(
-    builder.Configuration.GetRequiredSection("Credentials").Get<Credentials>()
-    ?? throw new NullReferenceException("Exchange credentials not found in configuration"));
+Credentials[] credentials = builder.Configuration.GetRequiredSection("Credentials").Get<Credentials[]>()
+    ?? throw new InvalidOperationException("Exchange credentials not found in configuration");
+
+if (credentials.Length != 1)
+{
+    throw new InvalidOperationException("Exactly one credential profile is currently supported.");
+}
+
+builder.Services.AddSingleton<IReadOnlyList<Credentials>>(credentials);
+builder.Services.AddSingleton(credentials[0]);
 
 builder.Services.AddHostedService<StrategyBackgroundService>();
 
