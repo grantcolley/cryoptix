@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Config } from "@/config/config";
-import { STRATEGY_CONFIG } from "@/data/strategy-config";
 import type { Strategy } from "@/features/api/schema/strategy-schema";
 import { StrategyToolbar } from "@/features/strategy/strategy-toolbar";
 import { StrategySelect } from "@/features/strategy/strategy-select";
@@ -103,11 +102,11 @@ export function StrategyPage() {
     typeof createSignalRConnection
   > | null>(null);
 
-  const selectedStrategy =
-    STRATEGY_CONFIG.find((s) => String(s.strategyId) === selectedStrategyId) ??
-    null;
-
-  const sourceStrategy = strategyStatus?.strategy ?? selectedStrategy;
+  const availableStrategies = strategyStatus?.availableStrategies ?? [];
+  const sourceStrategy =
+    strategyStatus?.strategyState === StrategyState.Idle
+      ? null
+      : strategyStatus?.strategy ?? null;
   const strategy = editedStrategy ?? sourceStrategy;
 
   const strategyState = strategyStatus?.strategyState;
@@ -210,6 +209,7 @@ export function StrategyPage() {
       strategyState: StrategyState.Running,
       strategy: strategy,
       strategyProcessorType: strategy.strategyProcessorType,
+      availableStrategies: strategyStatus?.availableStrategies ?? [],
       message: message,
     };
 
@@ -219,6 +219,16 @@ export function StrategyPage() {
   const applyStrategyStatus = (nextStatus: StrategyStatus) => {
     setStrategyStatus(nextStatus);
     setShowStartButton(nextStatus.strategyState === StrategyState.Idle);
+
+    if (nextStatus.strategyState === StrategyState.Idle) {
+      latestStrategyRef.current = null;
+      setEditedStrategy(null);
+      setSelectedStrategyId("");
+      setStrategyFormVersion((version) => version + 1);
+      setIsStrategyConfigOpen(false);
+      setShowParametersOnly(false);
+      return;
+    }
 
     if (nextStatus.strategy) {
       latestStrategyRef.current = nextStatus.strategy;
@@ -433,6 +443,7 @@ export function StrategyPage() {
             strategyState: StrategyState.Faulted,
             strategy: payload.strategy,
             strategyProcessorType: payload.strategy.strategyProcessorType,
+            availableStrategies: strategyStatus?.availableStrategies ?? [],
             message: payload.error,
           });
           setNotificationMessage(null);
@@ -643,15 +654,16 @@ export function StrategyPage() {
   const handleStrategyChange = (value: string) => {
     const nextStrategyId = value === "__none__" ? "" : value;
 
-    const nextStrategy =
-      STRATEGY_CONFIG.find((s) => String(s.strategyId) === nextStrategyId) ??
-      null;
+    const preset = availableStrategies.find(
+      (s) => String(s.strategyId) === nextStrategyId
+    );
+    const nextStrategy = preset ? structuredClone(preset) : null;
 
     latestStrategyRef.current = nextStrategy;
-    setSelectedStrategyId(nextStrategyId);
+    setSelectedStrategyId(nextStrategy ? nextStrategyId : "");
     setEditedStrategy(nextStrategy);
     setStrategyFormVersion((version) => version + 1);
-    setIsStrategyConfigOpen(Boolean(nextStrategyId));
+    setIsStrategyConfigOpen(nextStrategy !== null);
     setShowParametersOnly(false);
     resetMarketData();
     applySymbol(null);
@@ -751,6 +763,7 @@ export function StrategyPage() {
         />
 
         <StrategySelect
+          availableStrategies={availableStrategies}
           canSelectStrategy={showStartButton}
           showParametersOnly={showParametersOnly}
           isOpen={isStrategyConfigOpen}

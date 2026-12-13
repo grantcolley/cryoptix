@@ -1,4 +1,3 @@
-import { STRATEGY_CONFIG } from "@/data/strategy-config";
 import * as React from "react";
 import type { Strategy } from "@/features/api/schema/strategy-schema";
 import StrategyForm from "@/features/strategy/strategy-form";
@@ -18,6 +17,7 @@ import { icons } from "@/components/icon/icons";
 import { ContentOverlayContext } from "@/providers/content-overlay-context";
 
 interface StrategySelectProps {
+  availableStrategies: Strategy[];
   isOpen: boolean;
   canSelectStrategy: boolean;
   showParametersOnly?: boolean;
@@ -30,6 +30,7 @@ interface StrategySelectProps {
 }
 
 export function StrategySelect({
+  availableStrategies,
   isOpen,
   canSelectStrategy,
   showParametersOnly = false,
@@ -89,16 +90,23 @@ export function StrategySelect({
       {canSelectStrategy && (
         <div className="flex items-center gap-1 py-1">
           <Select
+            disabled={availableStrategies.length === 0}
             value={selectedStrategyId}
             onValueChange={onStrategyChange}
             aria-label="Select a strategy"
           >
             <SelectTrigger className="w-[255px]">
-              <SelectValue placeholder="Select a strategy" />
+              <SelectValue
+                placeholder={
+                  availableStrategies.length === 0
+                    ? "No strategies available"
+                    : "Select a strategy"
+                }
+              />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__none__">No strategy</SelectItem>
-              {STRATEGY_CONFIG.map((s) => (
+              {availableStrategies.map((s) => (
                 <SelectItem key={s.strategyId} value={String(s.strategyId)}>
                   {s.name}
                 </SelectItem>

@@ -15,11 +15,6 @@ namespace Cryoptix.Strategy.Controller
         /// <returns>The get status result.</returns>
         StrategyStatus GetStatus();
         /// <summary>
-        /// Gets the available strategies.
-        /// </summary>
-        /// <returns>The get available strategies result.</returns>
-        IReadOnlyCollection<StrategyProcessorType> GetAvailableStrategies();
-        /// <summary>
         /// Starts the operation.
         /// </summary>
         /// <param name="strategy">The strategy.</param>

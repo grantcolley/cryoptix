@@ -1,5 +1,7 @@
 using Cryoptix.Strategy.Command;
 using Cryoptix.Strategy.Controller;
+using Cryoptix.Strategy.Data;
+using Cryoptix.Strategy.State;
 using Cryoptix.Web.API.Constants;
 using Cryoptix.Web.API.Notification;
 
@@ -28,16 +30,26 @@ namespace Cryoptix.Web.API.Endpoints
             return app;
         }
 
-        private static async Task<IResult> GetStrategies(
-            IStrategyController strategyController)
+        private static async Task<IResult> GetStrategies(IData data)
         {
-            return Results.Ok(strategyController.GetAvailableStrategies());
+            return Results.Ok(await data.GetStrategiesAsync());
         }
 
         private static async Task<IResult> GetStatus(
-            IStrategyController strategyController)
+            IStrategyController strategyController,
+            IData data)
         {
-            return Results.Ok(strategyController.GetStatus());
+            StrategyStatus status = strategyController.GetStatus();
+            return Results.Ok(new StrategyStatus
+            {
+                StrategyState = status.StrategyState,
+                StrategyProcessorType = status.StrategyProcessorType,
+                Strategy = status.Strategy,
+                AvailableStrategies = status.StrategyState == StrategyState.Idle
+                    ? await data.GetStrategiesAsync()
+                    : [],
+                Message = status.Message
+            });
         }
 
         private static async Task<IResult> StartStrategy(

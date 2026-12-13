@@ -2,7 +2,6 @@ using Cryoptix.Exchange.Api;
 using Cryoptix.Market.Data;
 using Cryoptix.Strategy.Catalog;
 using Cryoptix.Strategy.Command;
-using Cryoptix.Strategy.Processor;
 using Cryoptix.Strategy.State;
 
 namespace Cryoptix.Strategy.Controller
@@ -28,12 +27,6 @@ namespace Cryoptix.Strategy.Controller
         /// </summary>
         /// <returns>The get status result.</returns>
         public StrategyStatus GetStatus() => _strategyStateStore.Get();
-
-        /// <summary>
-        /// Executes the get available strategies operation.
-        /// </summary>
-        /// <returns>The get available strategies result.</returns>
-        public IReadOnlyCollection<StrategyProcessorType> GetAvailableStrategies() => _strategyProcessorCatalog.Keys;
 
         /// <summary>
         /// Executes the start async operation.

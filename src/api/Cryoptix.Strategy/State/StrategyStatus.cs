@@ -20,6 +20,10 @@ namespace Cryoptix.Strategy.State
         /// </summary>
         public Strategies.Strategy? Strategy { get; set; }
         /// <summary>
+        /// Gets or sets the available strategies.
+        /// </summary>
+        public List<Strategies.Strategy> AvailableStrategies { get; set; } = [];
+        /// <summary>
         /// Gets or sets the message.
         /// </summary>
         public string? Message { get; set; }

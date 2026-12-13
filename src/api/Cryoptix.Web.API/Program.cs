@@ -1,6 +1,7 @@
 using Binance.Net;
 using Binance.Net.Clients;
 using Binance.Net.Interfaces.Clients;
+using Cryoptix.Data;
 using Cryoptix.Exchange.Api;
 using Cryoptix.Exchange.Binance;
 using Cryoptix.Exchange.KuCoin;
@@ -17,6 +18,7 @@ using Cryoptix.Strategy.Channel;
 using Cryoptix.Strategy.Clock;
 using Cryoptix.Strategy.Command;
 using Cryoptix.Strategy.Controller;
+using Cryoptix.Strategy.Data;
 using Cryoptix.Strategy.Dispatcher;
 using Cryoptix.Strategy.Engine;
 using Cryoptix.Strategy.Engine.MovingAverage;
@@ -242,6 +244,7 @@ builder.Services.AddSingleton<IExchangeRestApi, KuCoinRestApi>(sp =>
 
 builder.Services.AddSingleton<IExchangeSubscriptionApi, KuCoinSubscriptionApi>();
 builder.Services.AddSingleton<IExchangeApiFactory, ExchangeApiFactory>();
+builder.Services.AddSingleton<IData, DataAccess>();
 builder.Services.AddSingleton<StrategyStateStore>();
 builder.Services.AddSingleton<IStrategyCommandQueue, StrategyCommandQueue>();
 builder.Services.AddSingleton<IStrategyController, StrategyController>();

@@ -12,6 +12,8 @@ export const StrategyStatusApiSchema = z.object({
 
   strategy: StrategySchema.nullable(),
 
+  availableStrategies: z.array(StrategySchema).default([]),
+
   message: z.string().nullable(),
 });
 

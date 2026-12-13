@@ -30,7 +30,6 @@ public sealed class StrategyControllerTests
         };
         Func<IStrategyProcessor> factory = () => Mock.Of<IStrategyProcessor>();
 
-        catalog.SetupGet(c => c.Keys).Returns([StrategyProcessorType.MarketEvent]);
         catalog.Setup(c => c.TryCreate(StrategyProcessorType.MarketEvent, out factory)).Returns(true);
         exchangeApiFactory.Setup(f => f.GetApi(MarketExchange.Binance)).Returns(CreateExchangeApi());
         queue.Setup(q => q.EnqueueAsync(It.Is<StrategyCommand>(c => c.StrategyCommandType == StrategyCommandType.Start && c.Strategy == strategy), It.IsAny<CancellationToken>()))
@@ -41,7 +40,6 @@ public sealed class StrategyControllerTests
 
         Assert.IsTrue(result.Success);
         Assert.AreEqual(StrategyControllerStatusCodes.Status202Accepted, result.StatusCode);
-        Assert.AreSequenceEqual([StrategyProcessorType.MarketEvent], [.. controller.GetAvailableStrategies()]);
         exchangeApiFactory.VerifyAll();
         queue.VerifyAll();
     }
