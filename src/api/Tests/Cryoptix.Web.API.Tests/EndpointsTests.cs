@@ -1,5 +1,6 @@
 using Cryoptix.Strategy.Catalog;
 using Cryoptix.Strategy.Command;
+using Cryoptix.Strategy.Data;
 using Cryoptix.Strategy.State;
 using Cryoptix.Web.API.Endpoints;
 using Microsoft.AspNetCore.Builder;
@@ -25,6 +26,7 @@ public sealed class EndpointsTests
         var stateStore = new StrategyStateStore(NullLogger<StrategyStateStore>.Instance);
         builder.Services.AddSingleton<IStrategyCommandQueue>(queue.Object);
         builder.Services.AddSingleton<IStrategyProcessorCatalog>(catalog.Object);
+        builder.Services.AddSingleton<IData>(Mock.Of<IData>());
         builder.Services.AddSingleton<StrategyStateStore>(stateStore);
         builder.Services.AddScoped<Strategy.Controller.IStrategyController, Strategy.Controller.StrategyController>();
 
