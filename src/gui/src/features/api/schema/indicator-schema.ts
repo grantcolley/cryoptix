@@ -7,9 +7,9 @@ import { IndicatorValueTypeLabels } from "./indicator-value-type";
 export const IndicatorSchema = z
   .object({
     id: z.string().uuid(),
-    name: z.string().nullable().optional(),
+    name: z.string().nullable(),
     values: z.array(IndicatorValueSchema),
-    indicatorType: z.enum(IndicatorType).default(IndicatorType.Sma),
+    indicatorType: z.enum(IndicatorType),
   })
   .superRefine((indicator, ctx) => {
     const definitions = IndicatorDefinitions[indicator.indicatorType].values;

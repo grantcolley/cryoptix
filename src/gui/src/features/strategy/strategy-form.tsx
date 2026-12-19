@@ -26,7 +26,6 @@ import {
   StrategyEngineTypeLabels,
 } from "@/features/api/schema/strategy-engine-type";
 import { IndicatorType } from "@/features/api/schema/indicator-type";
-import { IndicatorValueType } from "@/features/api/schema/indicator-value-type";
 import { getDefaultIndicatorValues } from "@/features/api/schema/indicator-definitions";
 import {
   StrategyProcessorType,
@@ -38,10 +37,6 @@ import {
   type StrategyFormValues,
 } from "@/features/api/schema/strategy-schema";
 import { Indicator } from "@/features/strategy/indicator";
-import {
-  inputTextToNullable,
-  nullableTextToInputValue,
-} from "@/features/strategy/strategy-form-field-utils";
 import {
   EnumSelectField,
   IntegerField,
@@ -59,7 +54,7 @@ import { enumToOptions } from "@/lib/enum-helper";
 import { cn } from "@/lib/utils";
 
 type StrategyFormProps = {
-  defaultValues?: Partial<Strategy>;
+  defaultValues: Strategy;
   submitLabel?: string;
   showSubmitButton?: boolean;
   isReadOnly?: boolean;
@@ -92,103 +87,6 @@ const boundedChannelFullModeOptions = enumToOptions(
   BoundedChannelFullModeLabels
 );
 
-const fallbackDefaultValues: Strategy = {
-  strategyId: 0,
-  name: "",
-  description: null,
-  symbol: null,
-  strategyProcessorType: StrategyProcessorType.None,
-  strategyEngineType: StrategyEngineType.None,
-  exchange: Exchange.None,
-  indicators: [
-    {
-      id: "00000000-0000-4000-8000-000000000001",
-      name: "9 EMA",
-      indicatorType: IndicatorType.Ema,
-      values: [{ type: IndicatorValueType.Period, value: 9 }],
-    },
-    {
-      id: "00000000-0000-4000-8000-000000000002",
-      name: "21 EMA",
-      indicatorType: IndicatorType.Ema,
-      values: [{ type: IndicatorValueType.Period, value: 21 }],
-    },
-    {
-      id: "00000000-0000-4000-8000-000000000003",
-      name: "50 EMA",
-      indicatorType: IndicatorType.Ema,
-      values: [{ type: IndicatorValueType.Period, value: 50 }],
-    },
-    {
-      id: "00000000-0000-4000-8000-000000000004",
-      name: "RSI 14",
-      indicatorType: IndicatorType.Rsi,
-      values: [{ type: IndicatorValueType.Period, value: 14 }],
-    },
-    {
-      id: "00000000-0000-4000-8000-000000000005",
-      name: "RSI 21",
-      indicatorType: IndicatorType.Rsi,
-      values: [{ type: IndicatorValueType.Period, value: 21 }],
-    },
-    {
-      id: "00000000-0000-4000-8000-000000000006",
-      name: "RSI 50",
-      indicatorType: IndicatorType.Rsi,
-      values: [{ type: IndicatorValueType.Period, value: 50 }],
-    },
-    {
-      id: "00000000-0000-4000-8000-000000000007",
-      name: "MACD (12, 26, 9)",
-      indicatorType: IndicatorType.Macd,
-      values: [
-        { type: IndicatorValueType.FastPeriod, value: 12 },
-        { type: IndicatorValueType.SlowPeriod, value: 26 },
-        { type: IndicatorValueType.SignalPeriod, value: 9 },
-      ],
-    },
-  ],
-  klineInterval: KlineInterval.Minute,
-  klineSeedSize: 1440,
-  klineSeedLimit: 1000,
-  orderBookLimit: 20,
-  maxOrderBookAgeSeconds: 3,
-  maxAccountAgeSeconds: 10,
-  cacheMaxKlinesPerSeries: 5000,
-  cacheMaxTradesPerSymbol: 10000,
-  cacheMaxIndicatorsPerSeries: 5000,
-  cacheMaxSignalsPerSeries: 5000,
-  subscriptionChannelKlineCapacity: 10000,
-  subscriptionChannelKlineFullMode: BoundedChannelFullMode.DropOldest,
-  subscriptionChannelTradeCapacity: 10000,
-  subscriptionChannelTradeFullMode: BoundedChannelFullMode.DropOldest,
-  marketEventDispatcherCapacity: 20000,
-  marketEventDispatcherFullMode: BoundedChannelFullMode.DropOldest,
-  klineBroadcastCapacity: 500,
-  klineBroadcastFullMode: BoundedChannelFullMode.DropOldest,
-  tradeBroadcastCapacity: 10000,
-  tradeBroadcastFullMode: BoundedChannelFullMode.DropOldest,
-  orderBookBroadcastCapacity: 5000,
-  orderBookBroadcastFullMode: BoundedChannelFullMode.DropOldest,
-  indicatorsBroadcastCapacity: 5000,
-  indicatorsBroadcastFullMode: BoundedChannelFullMode.DropOldest,
-  signalBroadcastCapacity: 5000,
-  signalBroadcastFullMode: BoundedChannelFullMode.DropOldest,
-  broadcastQueueCapacity: 10000,
-  broadcastQueueFullMode: BoundedChannelFullMode.DropOldest,
-};
-
-function normalizeStrategyValues(values: StrategyFormValues): Strategy {
-  return StrategySchema.parse({
-    ...values,
-    name: inputTextToNullable(nullableTextToInputValue(values.name)),
-    description: inputTextToNullable(
-      nullableTextToInputValue(values.description)
-    ),
-    symbol: inputTextToNullable(nullableTextToInputValue(values.symbol)),
-  });
-}
-
 export function StrategyForm({
   defaultValues,
   submitLabel = "Update strategy",
@@ -207,17 +105,9 @@ export function StrategyForm({
   onStrategyOpenChange,
   onBroadcastOpenChange,
 }: StrategyFormProps) {
-  const mergedDefaultValues = React.useMemo<Strategy>(
-    () => ({
-      ...fallbackDefaultValues,
-      ...defaultValues,
-    }),
-    [defaultValues]
-  );
-
   const form = useForm<StrategyFormValues, unknown, Strategy>({
     resolver: zodResolver(StrategySchema),
-    defaultValues: mergedDefaultValues,
+    defaultValues,
   });
   const {
     fields: indicatorFields,
@@ -276,28 +166,21 @@ export function StrategyForm({
   React.useEffect(() => {
     if (!onChange) return;
 
-    const subscription = form.watch((values) => {
-      const parsed = StrategySchema.safeParse({
-        ...values,
-        name: inputTextToNullable(nullableTextToInputValue(values.name)),
-        description: inputTextToNullable(
-          nullableTextToInputValue(values.description)
-        ),
-        symbol: inputTextToNullable(nullableTextToInputValue(values.symbol)),
-      });
+    const subscription = form.subscribe({
+      callback: ({ values }) => {
+        const parsed = StrategySchema.safeParse(values);
 
-      if (parsed.success) {
-        onChange(parsed.data);
-      }
+        if (parsed.success) {
+          onChange(parsed.data);
+        }
+      },
     });
 
-    return () => subscription.unsubscribe();
+    return () => subscription();
   }, [form, onChange]);
 
   async function handleSubmit(values: Strategy) {
-    const normalizedValues = normalizeStrategyValues(values);
-
-    await onSubmit?.(normalizedValues);
+    await onSubmit?.(values);
   }
 
   const renderParameterFields = () => {

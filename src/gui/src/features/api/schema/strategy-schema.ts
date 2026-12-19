@@ -10,70 +10,46 @@ export const StrategySchema = z.object({
   // Strategy fields
   strategyId: z.number().int(),
   name: z.string().nullable(),
-  description: z.string().nullable().optional(),
-  symbol: z.string().nullable().optional(),
-  strategyProcessorType: z
-    .enum(StrategyProcessorType)
-    .default(StrategyProcessorType.None),
-  strategyEngineType: z
-    .enum(StrategyEngineType)
-    .default(StrategyEngineType.None),
-  exchange: z.enum(Exchange).default(Exchange.None),
+  description: z.string().nullable(),
+  symbol: z.string().nullable(),
+  strategyProcessorType: z.enum(StrategyProcessorType),
+  strategyEngineType: z.enum(StrategyEngineType),
+  exchange: z.enum(Exchange),
 
   // Parameters for strategy logic
   indicators: z.array(IndicatorSchema),
 
   // Subscription and caching fields
-  klineInterval: z.enum(KlineInterval).default(KlineInterval.Minute),
+  klineInterval: z.enum(KlineInterval),
   klineSeedSize: z.number().int(),
   klineSeedLimit: z.number().int(),
-  orderBookLimit: z.number().int().nullable().default(20),
-  maxOrderBookAgeSeconds: z.number().int().default(3),
-  maxAccountAgeSeconds: z.number().int().default(10),
-  cacheMaxKlinesPerSeries: z.number().int().default(5000),
-  cacheMaxTradesPerSymbol: z.number().int().default(10000),
-  cacheMaxIndicatorsPerSeries: z.number().int().default(5000),
-  cacheMaxSignalsPerSeries: z.number().int().default(5000),
-  subscriptionChannelKlineCapacity: z.number().int().default(500),
-  subscriptionChannelKlineFullMode: z
-    .enum(BoundedChannelFullMode)
-    .default(BoundedChannelFullMode.DropOldest),
-  subscriptionChannelTradeCapacity: z.number().int().default(10000),
-  subscriptionChannelTradeFullMode: z
-    .enum(BoundedChannelFullMode)
-    .default(BoundedChannelFullMode.DropOldest),
-
+  orderBookLimit: z.number().int().nullable(),
+  maxOrderBookAgeSeconds: z.number().int(),
+  maxAccountAgeSeconds: z.number().int(),
+  cacheMaxKlinesPerSeries: z.number().int(),
+  cacheMaxTradesPerSymbol: z.number().int(),
+  cacheMaxIndicatorsPerSeries: z.number().int(),
+  cacheMaxSignalsPerSeries: z.number().int(),
+  subscriptionChannelKlineCapacity: z.number().int(),
+  subscriptionChannelKlineFullMode: z.enum(BoundedChannelFullMode),
+  subscriptionChannelTradeCapacity: z.number().int(),
+  subscriptionChannelTradeFullMode: z.enum(BoundedChannelFullMode),
   // Processing fields
-  marketEventDispatcherCapacity: z.number().int().default(500),
-  marketEventDispatcherFullMode: z
-    .enum(BoundedChannelFullMode)
-    .default(BoundedChannelFullMode.DropOldest),
-
+  marketEventDispatcherCapacity: z.number().int(),
+  marketEventDispatcherFullMode: z.enum(BoundedChannelFullMode),
   // Broadcast fields
-  klineBroadcastCapacity: z.number().int().default(500),
-  klineBroadcastFullMode: z
-    .enum(BoundedChannelFullMode)
-    .default(BoundedChannelFullMode.DropOldest),
-  tradeBroadcastCapacity: z.number().int().default(10000),
-  tradeBroadcastFullMode: z
-    .enum(BoundedChannelFullMode)
-    .default(BoundedChannelFullMode.DropOldest),
-  orderBookBroadcastCapacity: z.number().int().default(5000),
-  orderBookBroadcastFullMode: z
-    .enum(BoundedChannelFullMode)
-    .default(BoundedChannelFullMode.DropOldest),
-  indicatorsBroadcastCapacity: z.number().int().default(5000),
-  indicatorsBroadcastFullMode: z
-    .enum(BoundedChannelFullMode)
-    .default(BoundedChannelFullMode.DropOldest),
-  signalBroadcastCapacity: z.number().int().default(5000),
-  signalBroadcastFullMode: z
-    .enum(BoundedChannelFullMode)
-    .default(BoundedChannelFullMode.DropOldest),
-  broadcastQueueCapacity: z.number().int().default(10000),
-  broadcastQueueFullMode: z
-    .enum(BoundedChannelFullMode)
-    .default(BoundedChannelFullMode.DropOldest),
+  klineBroadcastCapacity: z.number().int(),
+  klineBroadcastFullMode: z.enum(BoundedChannelFullMode),
+  tradeBroadcastCapacity: z.number().int(),
+  tradeBroadcastFullMode: z.enum(BoundedChannelFullMode),
+  orderBookBroadcastCapacity: z.number().int(),
+  orderBookBroadcastFullMode: z.enum(BoundedChannelFullMode),
+  indicatorsBroadcastCapacity: z.number().int(),
+  indicatorsBroadcastFullMode: z.enum(BoundedChannelFullMode),
+  signalBroadcastCapacity: z.number().int(),
+  signalBroadcastFullMode: z.enum(BoundedChannelFullMode),
+  broadcastQueueCapacity: z.number().int(),
+  broadcastQueueFullMode: z.enum(BoundedChannelFullMode),
 });
 
 export type Strategy = z.infer<typeof StrategySchema>;
