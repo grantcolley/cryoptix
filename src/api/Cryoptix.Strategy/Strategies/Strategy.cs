@@ -28,6 +28,10 @@ namespace Cryoptix.Strategy.Strategies
         /// </summary>
         public string? Symbol { get; set; }
         /// <summary>
+        /// Gets or sets the exchange.
+        /// </summary>
+        public Market.Data.Exchange Exchange { get; set; } = Market.Data.Exchange.Unknown;
+        /// <summary>
         /// Gets or sets the strategy processor type.
         /// </summary>
         public StrategyProcessorType StrategyProcessorType { get; set; } = StrategyProcessorType.MarketEvent;
@@ -35,10 +39,6 @@ namespace Cryoptix.Strategy.Strategies
         /// Gets or sets the strategy engine type.
         /// </summary>
         public StrategyEngineType StrategyEngineType { get; set; } = StrategyEngineType.MovingAverage;
-        /// <summary>
-        /// Gets or sets the exchange.
-        /// </summary>
-        public Market.Data.Exchange Exchange { get; set; } = Market.Data.Exchange.Unknown;
         /// <summary>
         /// Gets or sets the kline interval.
         /// </summary>

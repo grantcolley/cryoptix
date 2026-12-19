@@ -296,16 +296,23 @@ export function StrategyForm({
                       label="Name"
                       isReadOnly={isReadOnly}
                     />
+                    <TextAreaField
+                      control={form.control}
+                      name="description"
+                      label="Description"
+                      isReadOnly={isReadOnly}
+                    />
                     <TextField
                       control={form.control}
                       name="symbol"
                       label="Symbol"
                       isReadOnly={isReadOnly}
                     />
-                    <TextAreaField
+                    <EnumSelectField
                       control={form.control}
-                      name="description"
-                      label="Description"
+                      name="exchange"
+                      label="Exchange"
+                      options={exchangeOptions}
                       isReadOnly={isReadOnly}
                     />
 
@@ -322,14 +329,6 @@ export function StrategyForm({
                       name="strategyEngineType"
                       label="Strategy engine type"
                       options={strategyEngineTypeOptions}
-                      isReadOnly={isReadOnly}
-                    />
-
-                    <EnumSelectField
-                      control={form.control}
-                      name="exchange"
-                      label="Exchange"
-                      options={exchangeOptions}
                       isReadOnly={isReadOnly}
                     />
                   </CollapsibleContent>
