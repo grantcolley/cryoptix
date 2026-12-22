@@ -168,6 +168,7 @@ export function StrategyForm({
     if (!onChange) return;
 
     const subscription = form.subscribe({
+      formState: { values: true },
       callback: ({ values }) => {
         const parsed = StrategySchema.safeParse(values);
 
