@@ -1,6 +1,3 @@
-using Binance.Net;
-using Binance.Net.Clients;
-using Binance.Net.Interfaces.Clients;
 using Cryoptix.Data;
 using Cryoptix.Exchange.Api;
 using Cryoptix.Exchange.Binance;
@@ -36,9 +33,10 @@ using Cryoptix.Web.API.Endpoints;
 using Cryoptix.Web.API.ExceptionHandling;
 using Cryoptix.Web.API.Notification;
 using Cryoptix.Web.API.Services;
+using Binance.Net;
+using Binance.Net.Clients;
 using Kucoin.Net;
 using Kucoin.Net.Clients;
-using Kucoin.Net.Interfaces.Clients;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -154,13 +152,13 @@ builder.Services.AddSingleton<IAuthorizationHandler, AllowedClientHandler>();
 Credentials[] credentials = builder.Configuration.GetRequiredSection("Credentials").Get<Credentials[]>()
     ?? throw new InvalidOperationException("Exchange credentials not found in configuration");
 
-if (credentials.Length != 1)
+if (credentials.Any(credential => string.IsNullOrWhiteSpace(credential.Profile))
+    || credentials.Select(credential => credential.Profile!).Distinct(StringComparer.OrdinalIgnoreCase).Count() != credentials.Length)
 {
-    throw new InvalidOperationException("Exactly one credential profile is currently supported.");
+    throw new InvalidOperationException("Credential profiles must have unique, non-empty names.");
 }
 
 builder.Services.AddSingleton<IReadOnlyList<Credentials>>(credentials);
-builder.Services.AddSingleton(credentials[0]);
 
 builder.Services.AddHostedService<StrategyBackgroundService>();
 
@@ -200,50 +198,27 @@ builder.Services.AddSingleton<INotificationMetrics, NotificationMetrics>();
 builder.Services.AddSingleton<INotificationDispatcher, NotificationDispatcher>();
 builder.Services.AddSingleton<INotificationPump, NotificationPump>();
 
-builder.Services.AddSingleton<IBinanceRestClient>(sp =>
-{
-    Credentials credentials = sp.GetRequiredService<Credentials>();
-
-    return new BinanceRestClient(bo =>
-    {
-        bo.ApiCredentials = new BinanceCredentials(credentials.ApiKey!, credentials.ApiSecret!);
-    });
-});
-
-builder.Services.AddSingleton<IExchangeRestApi, BinanceRestApi>(sp =>
-{
-    IBinanceRestClient binanceRestClient = sp.GetRequiredService<IBinanceRestClient>();
-    Credentials credentials = sp.GetRequiredService<Credentials>();
-
-    return new BinanceRestApi(binanceRestClient) { AccountName = credentials.AccountName! };
-});
-
 builder.Services.AddSingleton<IExchangeSubscriptionApi, BinanceSubscriptionApi>();
-builder.Services.AddSingleton<IKucoinRestClient>(sp =>
-{
-    Credentials credentials = sp.GetRequiredService<Credentials>();
-
-    return new KucoinRestClient(options =>
-    {
-        if (!string.IsNullOrWhiteSpace(credentials.ApiKey)
-            && !string.IsNullOrWhiteSpace(credentials.ApiSecret)
-            && !string.IsNullOrWhiteSpace(credentials.ApiPassPhrase))
-        {
-            options.ApiCredentials = new KucoinCredentials(credentials.ApiKey, credentials.ApiSecret, credentials.ApiPassPhrase);
-        }
-    });
-});
-
-builder.Services.AddSingleton<IExchangeRestApi, KuCoinRestApi>(sp =>
-{
-    IKucoinRestClient kucoinRestClient = sp.GetRequiredService<IKucoinRestClient>();
-    Credentials credentials = sp.GetRequiredService<Credentials>();
-
-    return new KuCoinRestApi(kucoinRestClient) { AccountName = credentials.AccountName! };
-});
-
 builder.Services.AddSingleton<IExchangeSubscriptionApi, KuCoinSubscriptionApi>();
-builder.Services.AddSingleton<IExchangeApiFactory, ExchangeApiFactory>();
+builder.Services.AddSingleton<IExchangeApiFactory>(sp => new ExchangeApiFactory(
+    new Dictionary<Exchange, Func<Credentials, IExchangeRestApi>>
+    {
+        [Exchange.Binance] = credentials =>
+        {
+            BinanceRestClient client = new(options =>
+            {
+                options.ApiCredentials = new BinanceCredentials(credentials.ApiKey!, credentials.ApiSecret!);
+            });
+            return new BinanceRestApi(client) { AccountName = credentials.AccountName! };
+        },
+        [Exchange.KuCoin] = credentials =>
+        {
+            KucoinCredentials apiCredentials = new(credentials.ApiKey!, credentials.ApiSecret!, credentials.ApiPassPhrase!);
+            KucoinRestClient client = new(options => options.ApiCredentials = apiCredentials);
+            return new KuCoinRestApi(client) { AccountName = credentials.AccountName! };
+        }
+    },
+    sp.GetServices<IExchangeSubscriptionApi>()));
 builder.Services.AddSingleton<IData, DataAccess>();
 builder.Services.AddSingleton<StrategyStateStore>();
 builder.Services.AddSingleton<IStrategyCommandQueue, StrategyCommandQueue>();

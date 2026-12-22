@@ -18,6 +18,7 @@ import { ContentOverlayContext } from "@/providers/content-overlay-context";
 
 interface StrategySelectProps {
   availableStrategies: Strategy[];
+  availableProfiles: string[];
   isOpen: boolean;
   canSelectStrategy: boolean;
   showParametersOnly?: boolean;
@@ -31,6 +32,7 @@ interface StrategySelectProps {
 
 export function StrategySelect({
   availableStrategies,
+  availableProfiles,
   isOpen,
   canSelectStrategy,
   showParametersOnly = false,
@@ -62,6 +64,7 @@ export function StrategySelect({
     <StrategyForm
       key={`${strategy.strategyId}-${strategyFormVersion}`}
       defaultValues={strategy}
+      availableProfiles={availableProfiles}
       showSubmitButton={false}
       isCompact
       isStrategyOpen={isStrategyOpen}

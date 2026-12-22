@@ -16,6 +16,20 @@ namespace Cryoptix.Strategy.Tests;
 public sealed class StrategyControllerTests
 {
     [TestMethod]
+    public void ExchangeIsNotSerializedOrAcceptedFromClient()
+    {
+        string json = JsonSerializer.Serialize(new Strategy.Strategies.Strategy
+        {
+            Profile = "binance",
+            Exchange = MarketExchange.Binance
+        });
+        Strategy.Strategies.Strategy strategy = JsonSerializer.Deserialize<Strategy.Strategies.Strategy>("{\"exchange\":2}")!;
+
+        Assert.IsFalse(json.Contains("exchange", StringComparison.OrdinalIgnoreCase));
+        Assert.AreEqual(MarketExchange.Unknown, strategy.Exchange);
+    }
+
+    [TestMethod]
     public async Task StartEnqueuesWhenProcessorExists()
     {
         var queue = new Mock<IStrategyCommandQueue>(MockBehavior.Strict);
@@ -26,13 +40,14 @@ public sealed class StrategyControllerTests
         {
             Name = "Demo",
             StrategyProcessorType = StrategyProcessorType.MarketEvent,
-            Exchange = MarketExchange.Binance
+            Profile = "binance",
+            Exchange = MarketExchange.KuCoin
         };
         Func<IStrategyProcessor> factory = () => Mock.Of<IStrategyProcessor>();
 
         catalog.Setup(c => c.TryCreate(StrategyProcessorType.MarketEvent, out factory)).Returns(true);
-        exchangeApiFactory.Setup(f => f.GetApi(MarketExchange.Binance)).Returns(CreateExchangeApi());
-        queue.Setup(q => q.EnqueueAsync(It.Is<StrategyCommand>(c => c.StrategyCommandType == StrategyCommandType.Start && c.Strategy == strategy), It.IsAny<CancellationToken>()))
+        exchangeApiFactory.Setup(f => f.IsSupported(MarketExchange.Binance)).Returns(true);
+        queue.Setup(q => q.EnqueueAsync(It.Is<StrategyCommand>(c => c.StrategyCommandType == StrategyCommandType.Start && c.Strategy == strategy && c.Strategy.Exchange == MarketExchange.Binance), It.IsAny<CancellationToken>()))
             .Returns(ValueTask.CompletedTask);
         var controller = CreateController(stateStore, queue.Object, catalog.Object, exchangeApiFactory.Object);
 
@@ -40,6 +55,7 @@ public sealed class StrategyControllerTests
 
         Assert.IsTrue(result.Success);
         Assert.AreEqual(StrategyControllerStatusCodes.Status202Accepted, result.StatusCode);
+        Assert.AreEqual(MarketExchange.Binance, strategy.Exchange);
         exchangeApiFactory.VerifyAll();
         queue.VerifyAll();
     }
@@ -54,13 +70,14 @@ public sealed class StrategyControllerTests
         {
             Name = "Demo",
             StrategyProcessorType = StrategyProcessorType.MarketEvent,
-            Exchange = MarketExchange.KuCoin
+            Profile = "kucoin",
+            Exchange = MarketExchange.Binance
         };
         Func<IStrategyProcessor> factory = () => Mock.Of<IStrategyProcessor>();
 
         catalog.Setup(c => c.TryCreate(StrategyProcessorType.MarketEvent, out factory)).Returns(true);
-        exchangeApiFactory.Setup(f => f.GetApi(MarketExchange.KuCoin)).Returns(CreateExchangeApi());
-        queue.Setup(q => q.EnqueueAsync(It.Is<StrategyCommand>(c => c.StrategyCommandType == StrategyCommandType.Start && c.Strategy == strategy), It.IsAny<CancellationToken>()))
+        exchangeApiFactory.Setup(f => f.IsSupported(MarketExchange.KuCoin)).Returns(true);
+        queue.Setup(q => q.EnqueueAsync(It.Is<StrategyCommand>(c => c.StrategyCommandType == StrategyCommandType.Start && c.Strategy == strategy && c.Strategy.Exchange == MarketExchange.KuCoin), It.IsAny<CancellationToken>()))
             .Returns(ValueTask.CompletedTask);
 
         StrategyCommandResult result = await CreateController(new StrategyStateStore(NullLogger<StrategyStateStore>.Instance), queue.Object, catalog.Object, exchangeApiFactory.Object)
@@ -68,12 +85,13 @@ public sealed class StrategyControllerTests
 
         Assert.IsTrue(result.Success);
         Assert.AreEqual(StrategyControllerStatusCodes.Status202Accepted, result.StatusCode);
+        Assert.AreEqual(MarketExchange.KuCoin, strategy.Exchange);
         exchangeApiFactory.VerifyAll();
         queue.VerifyAll();
     }
 
     [TestMethod]
-    public async Task StartRejectsOmittedExchangeBeforeEnqueueing()
+    public async Task StartRejectsMissingProfileBeforeEnqueueing()
     {
         var queue = new Mock<IStrategyCommandQueue>(MockBehavior.Strict);
         var catalog = new Mock<IStrategyProcessorCatalog>(MockBehavior.Strict);
@@ -86,26 +104,27 @@ public sealed class StrategyControllerTests
 
         Assert.IsFalse(result.Success);
         Assert.AreEqual(StrategyControllerStatusCodes.Status400BadRequest, result.StatusCode);
-        StringAssert.Contains(result.Message!, "not supported");
+        StringAssert.Contains(result.Message!, "profile");
         queue.Verify(q => q.EnqueueAsync(It.IsAny<StrategyCommand>(), It.IsAny<CancellationToken>()), Times.Never);
-        exchangeApiFactory.Verify(f => f.GetApi(It.IsAny<MarketExchange>()), Times.Never);
+        exchangeApiFactory.Verify(f => f.IsSupported(It.IsAny<MarketExchange>()), Times.Never);
     }
 
     [TestMethod]
-    public async Task StartRejectsUndefinedExchangeBeforeEnqueueing()
+    public async Task StartRejectsUnknownProfileBeforeEnqueueing()
     {
         var queue = new Mock<IStrategyCommandQueue>(MockBehavior.Strict);
         var catalog = new Mock<IStrategyProcessorCatalog>(MockBehavior.Strict);
         var exchangeApiFactory = new Mock<IExchangeApiFactory>(MockBehavior.Strict);
-        var strategy = new Strategy.Strategies.Strategy { Exchange = (MarketExchange)99 };
+        var strategy = new Strategy.Strategies.Strategy { Profile = "unknown" };
 
         StrategyCommandResult result = await CreateController(new StrategyStateStore(NullLogger<StrategyStateStore>.Instance), queue.Object, catalog.Object, exchangeApiFactory.Object)
             .StartAsync(strategy, CancellationToken.None);
 
         Assert.IsFalse(result.Success);
         Assert.AreEqual(StrategyControllerStatusCodes.Status400BadRequest, result.StatusCode);
+        StringAssert.Contains(result.Message!, "profile");
         queue.Verify(q => q.EnqueueAsync(It.IsAny<StrategyCommand>(), It.IsAny<CancellationToken>()), Times.Never);
-        exchangeApiFactory.Verify(f => f.GetApi(It.IsAny<MarketExchange>()), Times.Never);
+        exchangeApiFactory.Verify(f => f.IsSupported(It.IsAny<MarketExchange>()), Times.Never);
     }
 
     [TestMethod]
@@ -114,9 +133,9 @@ public sealed class StrategyControllerTests
         var queue = new Mock<IStrategyCommandQueue>(MockBehavior.Strict);
         var catalog = new Mock<IStrategyProcessorCatalog>(MockBehavior.Strict);
         var exchangeApiFactory = new Mock<IExchangeApiFactory>(MockBehavior.Strict);
-        var strategy = new Strategy.Strategies.Strategy { Name = "Demo", StrategyProcessorType = StrategyProcessorType.MarketEvent, Exchange = MarketExchange.Binance };
+        var strategy = new Strategy.Strategies.Strategy { Name = "Demo", StrategyProcessorType = StrategyProcessorType.MarketEvent, Profile = "binance" };
         Func<IStrategyProcessor> factory = null!;
-        exchangeApiFactory.Setup(f => f.GetApi(MarketExchange.Binance)).Returns(CreateExchangeApi());
+        exchangeApiFactory.Setup(f => f.IsSupported(MarketExchange.Binance)).Returns(true);
         catalog.Setup(c => c.TryCreate(StrategyProcessorType.MarketEvent, out factory)).Returns(false);
         var controller = CreateController(new StrategyStateStore(NullLogger<StrategyStateStore>.Instance), queue.Object, catalog.Object, exchangeApiFactory.Object);
 
@@ -128,14 +147,16 @@ public sealed class StrategyControllerTests
     }
 
     [TestMethod]
-    public async Task UpdateRejectsExchangeChangeAndStopEnqueues()
+    public async Task UpdateRejectsProfileChangeAndStopEnqueues()
     {
         var queue = new Mock<IStrategyCommandQueue>(MockBehavior.Strict);
         var catalog = new Mock<IStrategyProcessorCatalog>(MockBehavior.Loose);
         var stateStore = new StrategyStateStore(NullLogger<StrategyStateStore>.Instance);
-        stateStore.Set(new StrategyStatus { Strategy = new Strategy.Strategies.Strategy { Name = "Demo", Exchange = MarketExchange.Binance } });
-        var controller = CreateController(stateStore, queue.Object, catalog.Object, Mock.Of<IExchangeApiFactory>());
-        var strategy = new Strategy.Strategies.Strategy { Name = "Demo", Exchange = MarketExchange.KuCoin };
+        stateStore.Set(new StrategyStatus { Strategy = new Strategy.Strategies.Strategy { Name = "Demo", Profile = "binance", Exchange = MarketExchange.Binance } });
+        var exchangeApiFactory = new Mock<IExchangeApiFactory>(MockBehavior.Strict);
+        exchangeApiFactory.Setup(f => f.IsSupported(MarketExchange.KuCoin)).Returns(true);
+        var controller = CreateController(stateStore, queue.Object, catalog.Object, exchangeApiFactory.Object);
+        var strategy = new Strategy.Strategies.Strategy { Name = "Demo", Profile = "kucoin" };
 
         queue.Setup(q => q.EnqueueAsync(It.Is<StrategyCommand>(c => c.StrategyCommandType == StrategyCommandType.Stop && c.Strategy == null), It.IsAny<CancellationToken>()))
             .Returns(ValueTask.CompletedTask);
@@ -145,7 +166,7 @@ public sealed class StrategyControllerTests
 
         Assert.IsFalse(update.Success);
         Assert.AreEqual(StrategyControllerStatusCodes.Status400BadRequest, update.StatusCode);
-        StringAssert.Contains(update.Message!, "Stop the strategy");
+        StringAssert.Contains(update.Message!, "change profiles");
         Assert.IsTrue(stop.Success);
         queue.VerifyAll();
     }
@@ -159,11 +180,8 @@ public sealed class StrategyControllerTests
             queue,
             catalog,
             exchangeApiFactory,
-            new Credentials { AccountName = "account", ApiKey = "key", ApiSecret = "secret", ApiPassPhrase = "passphrase" });
-
-    private static ExchangeApi CreateExchangeApi() => new()
-    {
-        RestApi = Mock.Of<IExchangeRestApi>(),
-        SubscriptionsApi = Mock.Of<IExchangeSubscriptionApi>()
-    };
+            [
+                new Credentials { Profile = "binance", Exchange = MarketExchange.Binance, SubscribeToAccountUpdates = false, AccountName = "account", ApiKey = "key", ApiSecret = "secret" },
+                new Credentials { Profile = "kucoin", Exchange = MarketExchange.KuCoin, SubscribeToAccountUpdates = false, AccountName = "account", ApiKey = "key", ApiSecret = "secret", ApiPassPhrase = "passphrase" }
+            ]);
 }

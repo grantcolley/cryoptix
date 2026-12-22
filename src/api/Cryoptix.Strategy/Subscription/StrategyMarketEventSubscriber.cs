@@ -81,8 +81,8 @@ namespace Cryoptix.Strategy.Subscription
                     onError: ex => OnOrderBookError(strategy, ex),
                     cancellationToken: sessionCancellationTokenSource.Token);
 
-                if (credentials != null 
-                    && credentials.IsEnabled)
+                if (credentials != null
+                    && credentials.SubscribeToAccountUpdates)
                 {
                     try
                     {

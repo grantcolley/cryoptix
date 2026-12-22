@@ -24,6 +24,10 @@ namespace Cryoptix.Strategy.State
         /// </summary>
         public List<Strategies.Strategy> AvailableStrategies { get; set; } = [];
         /// <summary>
+        /// Gets or sets the available credential profiles.
+        /// </summary>
+        public List<string> AvailableProfiles { get; set; } = [];
+        /// <summary>
         /// Gets or sets the message.
         /// </summary>
         public string? Message { get; set; }

@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/collapsible";
 import { Icon } from "@/components/icon/icon";
 import { icons } from "@/components/icon/icons";
-import { Exchange, ExchangeLabels } from "@/features/api/schema/exchange";
 import {
   KlineInterval,
   KlineIntervalLabels,
@@ -41,6 +40,7 @@ import {
   EnumSelectField,
   IntegerField,
   NullableIntegerField,
+  StringSelectField,
   TextAreaField,
   TextField,
 } from "@/features/strategy/strategy-form-fields";
@@ -55,6 +55,7 @@ import { cn } from "@/lib/utils";
 
 type StrategyFormProps = {
   defaultValues: Strategy;
+  availableProfiles?: string[];
   submitLabel?: string;
   showSubmitButton?: boolean;
   isReadOnly?: boolean;
@@ -80,7 +81,6 @@ const strategyEngineTypeOptions = enumToOptions(
   StrategyEngineType,
   StrategyEngineTypeLabels
 );
-const exchangeOptions = enumToOptions(Exchange, ExchangeLabels);
 const klineIntervalOptions = enumToOptions(KlineInterval, KlineIntervalLabels);
 const boundedChannelFullModeOptions = enumToOptions(
   BoundedChannelFullMode,
@@ -89,6 +89,7 @@ const boundedChannelFullModeOptions = enumToOptions(
 
 export function StrategyForm({
   defaultValues,
+  availableProfiles = [],
   submitLabel = "Update strategy",
   showSubmitButton = true,
   isReadOnly = false,
@@ -308,17 +309,11 @@ export function StrategyForm({
                       label="Symbol"
                       isReadOnly={isReadOnly}
                     />
-                    <TextField
+                    <StringSelectField
                       control={form.control}
                       name="profile"
                       label="Profile"
-                      isReadOnly={isReadOnly}
-                    />
-                    <EnumSelectField
-                      control={form.control}
-                      name="exchange"
-                      label="Exchange"
-                      options={exchangeOptions}
+                      options={availableProfiles}
                       isReadOnly={isReadOnly}
                     />
 

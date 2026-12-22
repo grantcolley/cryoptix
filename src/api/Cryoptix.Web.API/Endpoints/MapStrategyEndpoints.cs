@@ -2,8 +2,10 @@ using Cryoptix.Strategy.Command;
 using Cryoptix.Strategy.Controller;
 using Cryoptix.Strategy.Data;
 using Cryoptix.Strategy.State;
+using Cryoptix.Market.Data;
 using Cryoptix.Web.API.Constants;
 using Cryoptix.Web.API.Notification;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Cryoptix.Web.API.Endpoints
 {
@@ -37,16 +39,25 @@ namespace Cryoptix.Web.API.Endpoints
 
         private static async Task<IResult> GetStatus(
             IStrategyController strategyController,
-            IData data)
+            IData data,
+            [FromServices] IReadOnlyList<Credentials> credentials)
         {
             StrategyStatus status = strategyController.GetStatus();
+            bool isIdle = status.StrategyState == StrategyState.Idle;
             return Results.Ok(new StrategyStatus
             {
                 StrategyState = status.StrategyState,
                 StrategyProcessorType = status.StrategyProcessorType,
                 Strategy = status.Strategy,
-                AvailableStrategies = status.StrategyState == StrategyState.Idle
+                AvailableStrategies = isIdle
                     ? await data.GetStrategiesAsync()
+                    : [],
+                AvailableProfiles = isIdle
+                    ? credentials
+                        .Where(credential => !string.IsNullOrWhiteSpace(credential.Profile))
+                        .Select(credential => credential.Profile!)
+                        .OrderBy(profile => profile, StringComparer.OrdinalIgnoreCase)
+                        .ToList()
                     : [],
                 Message = status.Message
             });

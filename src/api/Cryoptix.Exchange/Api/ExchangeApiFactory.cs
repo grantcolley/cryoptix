@@ -4,37 +4,34 @@ namespace Cryoptix.Exchange.Api
     /// Represents the exchange api factory.
     /// </summary>
     public sealed class ExchangeApiFactory(
-        IEnumerable<IExchangeRestApi> restApis,
+        IReadOnlyDictionary<Market.Data.Exchange, Func<Market.Data.Credentials, IExchangeRestApi>> restApiFactories,
         IEnumerable<IExchangeSubscriptionApi> subscriptionApis) : IExchangeApiFactory
     {
-        private readonly Dictionary<Market.Data.Exchange, IExchangeRestApi> _restApis = restApis.ToDictionary(x => x.Exchange);
+        private readonly IReadOnlyDictionary<Market.Data.Exchange, Func<Market.Data.Credentials, IExchangeRestApi>> _restApiFactories = restApiFactories;
         private readonly Dictionary<Market.Data.Exchange, IExchangeSubscriptionApi> _subscriptionApis = subscriptionApis.ToDictionary(x => x.Exchange);
 
         /// <summary>
-        /// Executes the get api operation.
+        /// Determines whether the exchange has both REST and subscription APIs registered.
         /// </summary>
-        /// <param name="exchange">The exchange value.</param>
-        /// <returns>The get api result.</returns>
-        public ExchangeApi GetApi(Market.Data.Exchange exchange)
-        {
-            return new ExchangeApi
-            {
-                RestApi = GetRestApi(exchange),
-                SubscriptionsApi = GetSubscriptionApi(exchange)
-            };
-        }
+        public bool IsSupported(Market.Data.Exchange exchange) =>
+            _restApiFactories.ContainsKey(exchange) && _subscriptionApis.ContainsKey(exchange);
 
         /// <summary>
-        /// Executes the get rest api operation.
+        /// Creates APIs for the specified credential profile.
         /// </summary>
-        /// <param name="exchange">The exchange value.</param>
-        /// <returns>The get rest api result.</returns>
-        public IExchangeRestApi GetRestApi(Market.Data.Exchange exchange)
+        public ExchangeApi GetApi(Market.Data.Credentials credentials)
         {
-            if (_restApis.TryGetValue(exchange, out var api))
-                return api;
+            ArgumentNullException.ThrowIfNull(credentials);
 
-            throw new NotSupportedException($"No REST API registered for exchange '{exchange}'.");
+            Market.Data.Exchange exchange = credentials.Exchange;
+            if (!IsSupported(exchange))
+                throw new NotSupportedException($"No REST and subscription APIs registered for exchange '{exchange}'.");
+
+            return new ExchangeApi
+            {
+                RestApi = _restApiFactories[exchange](credentials),
+                SubscriptionsApi = GetSubscriptionApi(exchange)
+            };
         }
 
         /// <summary>

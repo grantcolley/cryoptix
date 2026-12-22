@@ -239,6 +239,53 @@ export function NullableIntegerField<TFieldValues extends FieldValues>({
   );
 }
 
+export function StringSelectField<TFieldValues extends FieldValues>({
+  control,
+  name,
+  label,
+  options,
+  isReadOnly,
+  isHorizontal = false,
+}: BaseFieldProps<TFieldValues> & { options: string[] }) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <Field
+          orientation={isHorizontal ? "horizontal" : "vertical"}
+          data-invalid={fieldState.invalid}
+          className={horizontalFieldClassName(isHorizontal)}
+        >
+          <FieldLabel>{label}</FieldLabel>
+          <Select
+            value={field.value ?? ""}
+            onValueChange={field.onChange}
+            disabled={isReadOnly || options.length === 0}
+          >
+            <SelectTrigger
+              aria-invalid={fieldState.invalid}
+              className={isHorizontal ? "flex-1" : undefined}
+            >
+              <SelectValue placeholder={`Select ${label.toLowerCase()}`} />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {fieldState.invalid ? (
+            <FieldError errors={[fieldState.error]} />
+          ) : null}
+        </Field>
+      )}
+    />
+  );
+}
+
 export function EnumSelectField<
   TFieldValues extends FieldValues,
   TValue extends number,

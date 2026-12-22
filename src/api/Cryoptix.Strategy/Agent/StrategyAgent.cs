@@ -14,13 +14,13 @@ namespace Cryoptix.Strategy.Agent
         StrategyStateStore state,
         IStrategyProcessorCatalog strategyProcessorCatalog,
         IExchangeApiFactory exchangeApiFactory,
-        Credentials credentials)
+        IReadOnlyList<Credentials> credentials)
         : IStrategyAgent
     {
         private readonly StrategyStateStore _state = state;
         private readonly IStrategyProcessorCatalog _strategyProcessorCatalog = strategyProcessorCatalog;
         private readonly IExchangeApiFactory _exchangeApiFactory = exchangeApiFactory;
-        private readonly Credentials _credentials = credentials;
+        private readonly IReadOnlyList<Credentials> _credentials = credentials;
         private readonly SemaphoreSlim _semaphoreSlim = new(1, 1);
 
         private Task? _activeTask;
@@ -77,11 +77,29 @@ namespace Cryoptix.Strategy.Agent
                     return;
                 }
 
-                ExchangeApi exchangeApi;
+                Credentials? credentials = _credentials.FirstOrDefault(candidate =>
+                    string.Equals(candidate.Profile, strategy.Profile, StringComparison.OrdinalIgnoreCase));
 
+                if (credentials == null)
+                {
+                    _state.Set(new StrategyStatus
+                    {
+                        StrategyState = StrategyState.Faulted,
+                        StrategyProcessorType = strategy.StrategyProcessorType,
+                        Strategy = strategy,
+                        Message = $"Credential profile '{strategy.Profile}' is not available."
+                    });
+
+                    return;
+                }
+
+                strategy.Exchange = credentials.Exchange;
+                IStrategyProcessor strategyProcessor = strategyProcessorFactory();
+
+                ExchangeApi exchangeApi;
                 try
                 {
-                    exchangeApi = _exchangeApiFactory.GetApi(strategy.Exchange);
+                    exchangeApi = _exchangeApiFactory.GetApi(credentials);
                 }
                 catch (NotSupportedException ex)
                 {
@@ -90,7 +108,7 @@ namespace Cryoptix.Strategy.Agent
                         StrategyState = StrategyState.Faulted,
                         StrategyProcessorType = strategy.StrategyProcessorType,
                         Strategy = strategy,
-                        Message = $"Exchange '{strategy.Exchange}' is not supported: {ex.Message}"
+                        Message = $"Exchange '{credentials.Exchange}' is not supported: {ex.Message}"
                     });
 
                     return;
@@ -109,10 +127,8 @@ namespace Cryoptix.Strategy.Agent
                     GetStrategy = () => Volatile.Read(ref _activeStrategy),
                     WaitForStrategyUpdateAsync = ct => activeStrategyUpdatedSignal.WaitAsync(ct),
                     ExchangeApi = exchangeApi,
-                    Credentials = _credentials
+                    Credentials = credentials
                 };
-
-                IStrategyProcessor strategyProcessor = strategyProcessorFactory();
 
                 _state.Set(new StrategyStatus
                 {
@@ -395,6 +411,10 @@ namespace Cryoptix.Strategy.Agent
                 });
 
                 throw;
+            }
+            finally
+            {
+                strategyAgentSession.ExchangeApi?.RestApi?.Dispose();
             }
         }
 

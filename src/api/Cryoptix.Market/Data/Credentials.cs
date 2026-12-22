@@ -14,9 +14,9 @@ namespace Cryoptix.Market.Data
         /// </summary>
         public Exchange Exchange { get; set; }
         /// <summary>
-        /// Gets or sets whether the credentials are enabled.
+        /// Gets or sets whether account updates should be subscribed to.
         /// </summary>
-        public bool IsEnabled { get; set; }
+        public bool SubscribeToAccountUpdates { get; set; }
         /// <summary>
         /// Gets or sets the account name.
         /// </summary>

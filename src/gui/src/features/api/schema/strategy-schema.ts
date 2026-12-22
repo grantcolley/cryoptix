@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { KlineInterval } from "./kline-interval";
-import { Exchange } from "./exchange";
 import { StrategyProcessorType } from "./strategy-processor-type";
 import { StrategyEngineType } from "./strategy-engine-type";
 import { BoundedChannelFullMode } from "./bounded-channel-full-mode";
@@ -13,7 +12,6 @@ export const StrategySchema = z.object({
   description: z.string().nullable(),
   symbol: z.string().nullable(),
   profile: z.string().nullable(),
-  exchange: z.enum(Exchange),
   strategyProcessorType: z.enum(StrategyProcessorType),
   strategyEngineType: z.enum(StrategyEngineType),
 

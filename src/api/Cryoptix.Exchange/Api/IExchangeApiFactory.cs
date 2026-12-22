@@ -6,17 +6,15 @@ namespace Cryoptix.Exchange.Api
     public interface IExchangeApiFactory
     {
         /// <summary>
-        /// Gets the API.
+        /// Determines whether the exchange has both REST and subscription APIs registered.
         /// </summary>
-        /// <param name="exchange">The exchange.</param>
-        /// <returns>The get API result.</returns>
-        ExchangeApi GetApi(Market.Data.Exchange exchange);
+        bool IsSupported(Market.Data.Exchange exchange);
+
         /// <summary>
-        /// Gets the rest API.
+        /// Creates APIs for the specified credential profile.
         /// </summary>
-        /// <param name="exchange">The exchange.</param>
-        /// <returns>The get rest API result.</returns>
-        IExchangeRestApi GetRestApi(Market.Data.Exchange exchange);
+        ExchangeApi GetApi(Market.Data.Credentials credentials);
+
         /// <summary>
         /// Gets the subscription API.
         /// </summary>

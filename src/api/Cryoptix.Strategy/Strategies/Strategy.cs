@@ -2,6 +2,7 @@ using Cryoptix.Market.Data;
 using Cryoptix.Strategy.Engine;
 using Cryoptix.Strategy.Indicators;
 using Cryoptix.Strategy.Processor;
+using System.Text.Json.Serialization;
 using System.Threading.Channels;
 
 namespace Cryoptix.Strategy.Strategies
@@ -32,8 +33,9 @@ namespace Cryoptix.Strategy.Strategies
         /// </summary>
         public string? Profile { get; set; }
         /// <summary>
-        /// Gets or sets the exchange.
+        /// Gets or sets the server-resolved exchange for this profile.
         /// </summary>
+        [JsonIgnore]
         public Market.Data.Exchange Exchange { get; set; } = Market.Data.Exchange.Unknown;
         /// <summary>
         /// Gets or sets the strategy processor type.

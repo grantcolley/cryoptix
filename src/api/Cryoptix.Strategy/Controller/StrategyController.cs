@@ -14,13 +14,13 @@ namespace Cryoptix.Strategy.Controller
         IStrategyCommandQueue queue,
         IStrategyProcessorCatalog strategyProcessorCatalog,
         IExchangeApiFactory exchangeApiFactory,
-        Credentials credentials) : IStrategyController
+        IReadOnlyList<Credentials> credentials) : IStrategyController
     {
         private readonly StrategyStateStore _strategyStateStore = stateStore;
         private readonly IStrategyCommandQueue _strategyCommandQueue = queue;
         private readonly IStrategyProcessorCatalog _strategyProcessorCatalog = strategyProcessorCatalog;
         private readonly IExchangeApiFactory _exchangeApiFactory = exchangeApiFactory;
-        private readonly Credentials _credentials = credentials;
+        private readonly IReadOnlyList<Credentials> _credentials = credentials;
 
         /// <summary>
         /// Gets the status.
@@ -36,20 +36,18 @@ namespace Cryoptix.Strategy.Controller
         /// <returns>The start async result.</returns>
         public async Task<StrategyCommandResult> StartAsync(Strategies.Strategy strategy, CancellationToken ct)
         {
-            if (!Enum.IsDefined(strategy.Exchange)
-                || strategy.Exchange == global::Cryoptix.Market.Data.Exchange.Unknown)
+            Credentials? credentials = ResolveCredentials(strategy.Profile);
+            if (credentials == null)
             {
-                return BadRequest("Unsupported exchange", $"Exchange value '{strategy.Exchange}' is not supported.");
+                return BadRequest("Unsupported profile", $"Credential profile '{strategy.Profile}' is not available.");
             }
 
-            try
+            if (!_exchangeApiFactory.IsSupported(credentials.Exchange))
             {
-                _ = _exchangeApiFactory.GetApi(strategy.Exchange);
+                return BadRequest("Unsupported exchange", $"Exchange '{credentials.Exchange}' is not supported.");
             }
-            catch (NotSupportedException)
-            {
-                return BadRequest("Unsupported exchange", $"Exchange '{strategy.Exchange}' is not supported.");
-            }
+
+            strategy.Exchange = credentials.Exchange;
 
             if (!_strategyProcessorCatalog.TryCreate(strategy.StrategyProcessorType, out _))
             {
@@ -85,10 +83,24 @@ namespace Cryoptix.Strategy.Controller
         /// <returns>The update async result.</returns>
         public async Task<StrategyCommandResult> UpdateAsync(Strategies.Strategy strategy, CancellationToken ct)
         {
-            Strategies.Strategy? currentStrategy = _strategyStateStore.Get().Strategy;
-            if (currentStrategy != null && currentStrategy.Exchange != strategy.Exchange)
+            Credentials? credentials = ResolveCredentials(strategy.Profile);
+            if (credentials == null)
             {
-                return BadRequest("Exchange change requires restart", "Stop the strategy and start it again to change exchanges.");
+                return BadRequest("Unsupported profile", $"Credential profile '{strategy.Profile}' is not available.");
+            }
+
+            if (!_exchangeApiFactory.IsSupported(credentials.Exchange))
+            {
+                return BadRequest("Unsupported exchange", $"Exchange '{credentials.Exchange}' is not supported.");
+            }
+
+            strategy.Exchange = credentials.Exchange;
+
+            Strategies.Strategy? currentStrategy = _strategyStateStore.Get().Strategy;
+            if (currentStrategy != null
+                && !string.Equals(currentStrategy.Profile, strategy.Profile, StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest("Profile change requires restart", "Stop the strategy and start it again to change profiles.");
             }
 
             await _strategyCommandQueue.EnqueueAsync(new StrategyCommand
@@ -126,6 +138,11 @@ namespace Cryoptix.Strategy.Controller
                 Message = "Stop requested"
             };
         }
+
+        private Credentials? ResolveCredentials(string? profile) =>
+            _credentials.FirstOrDefault(candidate =>
+                !string.IsNullOrWhiteSpace(candidate.Profile)
+                && string.Equals(candidate.Profile, profile, StringComparison.OrdinalIgnoreCase));
 
         private static StrategyCommandResult BadRequest(string title, string message) => new()
         {

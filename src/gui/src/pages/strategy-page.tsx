@@ -103,6 +103,7 @@ export function StrategyPage() {
   > | null>(null);
 
   const availableStrategies = strategyStatus?.availableStrategies ?? [];
+  const availableProfiles = strategyStatus?.availableProfiles ?? [];
   const sourceStrategy =
     strategyStatus?.strategyState === StrategyState.Idle
       ? null
@@ -210,6 +211,7 @@ export function StrategyPage() {
       strategy: strategy,
       strategyProcessorType: strategy.strategyProcessorType,
       availableStrategies: strategyStatus?.availableStrategies ?? [],
+      availableProfiles: strategyStatus?.availableProfiles ?? [],
       message: message,
     };
 
@@ -444,6 +446,7 @@ export function StrategyPage() {
             strategy: payload.strategy,
             strategyProcessorType: payload.strategy.strategyProcessorType,
             availableStrategies: strategyStatus?.availableStrategies ?? [],
+            availableProfiles: strategyStatus?.availableProfiles ?? [],
             message: payload.error,
           });
           setNotificationMessage(null);
@@ -764,6 +767,7 @@ export function StrategyPage() {
 
         <StrategySelect
           availableStrategies={availableStrategies}
+          availableProfiles={availableProfiles}
           canSelectStrategy={showStartButton}
           showParametersOnly={showParametersOnly}
           isOpen={isStrategyConfigOpen}
