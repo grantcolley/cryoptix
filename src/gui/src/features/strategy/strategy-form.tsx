@@ -308,6 +308,12 @@ export function StrategyForm({
                       label="Symbol"
                       isReadOnly={isReadOnly}
                     />
+                    <TextField
+                      control={form.control}
+                      name="profile"
+                      label="Profile"
+                      isReadOnly={isReadOnly}
+                    />
                     <EnumSelectField
                       control={form.control}
                       name="exchange"

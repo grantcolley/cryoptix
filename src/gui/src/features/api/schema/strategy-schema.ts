@@ -12,6 +12,7 @@ export const StrategySchema = z.object({
   name: z.string().nullable(),
   description: z.string().nullable(),
   symbol: z.string().nullable(),
+  profile: z.string().nullable(),
   exchange: z.enum(Exchange),
   strategyProcessorType: z.enum(StrategyProcessorType),
   strategyEngineType: z.enum(StrategyEngineType),

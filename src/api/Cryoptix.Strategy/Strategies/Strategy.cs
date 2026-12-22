@@ -28,6 +28,10 @@ namespace Cryoptix.Strategy.Strategies
         /// </summary>
         public string? Symbol { get; set; }
         /// <summary>
+        /// Gets or sets the profile.
+        /// </summary>
+        public string? Profile { get; set; }
+        /// <summary>
         /// Gets or sets the exchange.
         /// </summary>
         public Market.Data.Exchange Exchange { get; set; } = Market.Data.Exchange.Unknown;
