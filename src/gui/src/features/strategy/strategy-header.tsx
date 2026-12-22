@@ -90,6 +90,14 @@ export function StrategyHeader({
                 {strategy.name}
               </span>
             </span>
+            {strategy.profile ? (
+              <span className="ml-2 flex shrink-0 items-center gap-2">
+                <span className="shrink-0">Profile</span>
+                <span className="text-right text-muted-foreground">
+                  {strategy.profile}
+                </span>
+              </span>
+            ) : null}
             {exchangeLabel ? (
               <span className="ml-2 flex shrink-0 items-center gap-2">
                 <span className="shrink-0">Exchange</span>
