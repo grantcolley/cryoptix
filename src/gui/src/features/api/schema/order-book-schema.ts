@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { Exchange } from "./exchange";
+import { ExchangeSequenceSchema } from "./exchange-sequence-schema";
 import { OrderBookPriceSchema } from "./order-book-price-schema";
 
 export const OrderBookSchema = z.object({
   symbol: z.string().nullable().optional(),
   exchange: z.enum(Exchange).default(Exchange.None),
-  lastUpdateId: z.number().int(),
+  lastUpdateId: ExchangeSequenceSchema,
   updateTime: z.coerce.date(),
   bestAsk: OrderBookPriceSchema.nullable().optional(),
   bestBid: OrderBookPriceSchema.nullable().optional(),
