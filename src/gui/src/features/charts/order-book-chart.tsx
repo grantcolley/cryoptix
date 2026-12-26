@@ -82,11 +82,6 @@ export function OrderBookChart({ orderBook }: { orderBook: OrderBook | null }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <div className="flex justify-between text-xs">
-        <span className="text-green-600 dark:text-green-400">Bids</span>
-        {/* <span className="text-muted-foreground">Cumulative amount</span> */}
-        <span className="text-destructive">Asks</span>
-      </div>
       <div
         className="relative min-h-32 flex-1 basis-0"
         onPointerMove={(event) => {
@@ -192,6 +187,11 @@ export function OrderBookChart({ orderBook }: { orderBook: OrderBook | null }) {
             <div>Cumulative total: {format(hoveredLevel.quantity)}</div>
           </div>
         ) : null}
+      </div>
+      <div className="flex justify-between text-xs">
+        <span className="text-green-600 dark:text-green-400">Bids</span>
+        {/* <span className="text-muted-foreground">Cumulative amount</span> */}
+        <span className="text-destructive">Asks</span>
       </div>
     </div>
   );
