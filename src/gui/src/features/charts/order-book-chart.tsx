@@ -40,7 +40,7 @@ export function OrderBookChart({ orderBook }: { orderBook: OrderBook | null }) {
   const midpoint =
     bestBid !== undefined && bestAsk !== undefined
       ? (bestBid + bestAsk) / 2
-      : (bestBid ?? bestAsk)!;
+      : bestBid ?? bestAsk;
   const extent = Math.max(
     ...[...bids, ...asks].map(({ price }) => Math.abs(price - midpoint)),
     Math.abs(midpoint) * 0.000001,
